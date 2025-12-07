@@ -1,0 +1,124 @@
+{
+    "common": {
+        "dashboard": "Dashboard",
+        "courses": "Courses",
+        "lectures": "Lectures",
+        "videos": "Videos",
+        "categories": "Categories",
+        "users": "Users",
+        "orders": "Orders",
+        "certificates": "Certificates",
+        "profile": "Profile",
+        "adminPanel": "Admin Panel",
+        "learnHub": "StudyHub",
+        "switchToAdmin": "Switch to Admin",
+        "switchToUser": "Switch to User",
+        "logout": "Logout",
+        "progress": "Progress",
+        "continue": "Continue",
+        "by": "by"
+    },
+    "auth": {
+        "welcomeBack": "Welcome Back"
+    },
+    "dashboard": {
+        "welcomeUser": "Welcome back, {{name}}!",
+        "continueJourney": "Continue your learning journey",
+        "enrolledCourses": "Enrolled Courses",
+        "learningHours": "Learning Hours",
+        "completed": "Completed",
+        "courses": "courses",
+        "certificates": "Certificates",
+        "continueLearning": "Continue Learning",
+        "viewAll": "View All",
+        "recommended": "Recommended for You",
+        "browseAll": "Browse All"
+    },
+    "coursesPage": {
+        "exploreTitle": "Explore Courses",
+        "exploreSubtitle": "Discover your next learning adventure",
+        "searchPlaceholder": "Search courses...",
+        "category": "Category",
+        "level": "Level",
+        "all": "All",
+        "showing": "Showing",
+        "noCoursesFound": "No courses found matching your criteria"
+    },
+    "admin": {
+        "lectures": {
+            "title": "Lecture Management",
+            "subtitle": "Manage course lectures and lessons",
+            "addLecture": "Add Lecture",
+            "stats": {
+                "total": "Total Lectures",
+                "video": "Video Lectures",
+                "reading": "Reading Materials",
+                "quiz": "Quizzes"
+            },
+            "searchPlaceholder": "Search lectures...",
+            "allCourses": "All Courses",
+            "table": {
+                "lecture": "Lecture",
+                "course": "Course",
+                "type": "Type",
+                "duration": "Duration",
+                "status": "Status",
+                "actions": "Actions"
+            },
+            "sample": "Sample",
+            "published": "Published",
+            "modal": {
+                "title": "Add New Lecture",
+                "course": "Course",
+                "lectureTitle": "Lecture Title",
+                "enterTitle": "Enter lecture title",
+                "type": "Type",
+                "duration": "Duration",
+                "durationPlaceholder": "e.g., 45 min",
+                "markSample": "Mark as sample/preview lesson",
+                "cancel": "Cancel",
+                "create": "Create Lecture"
+            }
+        },
+        "videos": {
+            "title": "Video Management",
+            "subtitle": "Upload and manage course videos",
+            "uploadVideo": "Upload Video",
+            "stats": {
+                "total": "Total Videos",
+                "storage": "Total Storage",
+                "views": "Total Views",
+                "processing": "Processing"
+            },
+            "searchPlaceholder": "Search videos...",
+            "filters": {
+                "allStatus": "All Status",
+                "ready": "Ready",
+                "processing": "Processing",
+                "error": "Error"
+            },
+            "table": {
+                "video": "Video",
+                "course": "Course",
+                "duration": "Duration",
+                "size": "Size",
+                "views": "Views",
+                "status": "Status",
+                "actions": "Actions"
+            },
+            "modal": {
+                "title": "Upload New Video",
+                "course": "Course",
+                "videoTitle": "Video Title",
+                "enterTitle": "Enter video title",
+                "videoFile": "Video File",
+                "clickToUpload": "Click to upload or drag and drop",
+                "fileHint": "MP4, MOV, AVI (max 2GB)",
+                "duration": "Duration",
+                "format": "Format",
+                "cancel": "Cancel",
+                "upload": "Upload Video"
+            }
+        }
+    }
+}

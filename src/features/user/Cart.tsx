@@ -1,17 +1,14 @@
 import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { courses } from '@/data/mockData';
+import { useCartStore } from '@/store/cartStore';
 
 export function Cart() {
   const navigate = useNavigate();
-  const [cartItems, setCartItems] = useState([
-    courses.find(c => c.id === '3')!,
-    courses.find(c => c.id === '6')!,
-  ]);
+  // Lấy data và hàm xóa từ store thay vì state cục bộ
+  const { items: cartItems, removeItem } = useCartStore();
 
-  const removeFromCart = (courseId: string) => {
-    setCartItems(cartItems.filter(item => item.id !== courseId));
+  const handleRemove = (courseId: string) => {
+    removeItem(courseId);
   };
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
@@ -55,7 +52,7 @@ export function Cart() {
                   </div>
                   <div className="text-right flex flex-col justify-between">
                     <p className="text-gray-900">${course.price.toFixed(2)}</p>
-                    <button onClick={() => removeFromCart(course.id)} className="text-red-600 hover:text-red-700 flex items-center gap-1 ml-auto">
+                    <button onClick={() => handleRemove(course.id)} className="text-red-600 hover:text-red-700 flex items-center gap-1 ml-auto">
                       <Trash2 className="w-4 h-4" />
                       <span>Remove</span>
                     </button>

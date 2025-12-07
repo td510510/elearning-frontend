@@ -1,6 +1,8 @@
-import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut } from 'lucide-react';
+import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut, Globe } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useCartStore } from '@/store/cartStore';
 
 interface NavbarProps {
   isAdmin: boolean;
@@ -9,24 +11,31 @@ interface NavbarProps {
 }
 
 export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
+  const { t, i18n } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const cartItemsCount = 2; // Mock cart count
+  const items = useCartStore((state) => state.items);
+  const cartItemsCount = items.length;
+
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'en' ? 'vi' : 'en';
+    i18n.changeLanguage(newLang);
+  };
 
   const userNavItems = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/courses', label: 'Courses', icon: BookOpen },
-    { to: '/certificates', label: 'Certificates', icon: Award },
-    { to: '/profile', label: 'Profile', icon: User },
+    { to: '/dashboard', label: t('common.dashboard'), icon: LayoutDashboard },
+    { to: '/courses', label: t('common.courses'), icon: BookOpen },
+    { to: '/certificates', label: t('common.certificates'), icon: Award },
+    { to: '/profile', label: t('common.profile'), icon: User },
   ];
 
   const adminNavItems = [
-    { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/admin/courses', label: 'Courses', icon: BookOpen },
-    { to: '/admin/lectures', label: 'Lectures', icon: BookOpen },
-    { to: '/admin/videos', label: 'Videos', icon: BookOpen },
-    { to: '/admin/categories', label: 'Categories', icon: LayoutDashboard },
-    { to: '/admin/users', label: 'Users', icon: User },
-    { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
+    { to: '/admin', label: t('common.dashboard'), icon: LayoutDashboard },
+    { to: '/admin/courses', label: t('common.courses'), icon: BookOpen },
+    { to: '/admin/lectures', label: t('common.lectures'), icon: BookOpen },
+    { to: '/admin/videos', label: t('common.videos'), icon: BookOpen },
+    { to: '/admin/categories', label: t('common.categories'), icon: LayoutDashboard },
+    { to: '/admin/users', label: t('common.users'), icon: User },
+    { to: '/admin/orders', label: t('common.orders'), icon: ShoppingCart },
   ];
 
   const navItems = isAdmin ? adminNavItems : userNavItems;
@@ -38,7 +47,7 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
           <div className="flex items-center gap-8">
             <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-2">
               <GraduationCap className="w-8 h-8 text-blue-600" />
-              <span className="text-blue-600">{isAdmin ? 'Admin Panel' : 'LearnHub'}</span>
+              <span className="text-blue-600">{isAdmin ? t('common.adminPanel') : t('common.learnHub')}</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-1">
@@ -48,9 +57,9 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    end={item.to === '/admin' || item.to === '/dashboard'}
                     className={({ isActive }) =>
-                      `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'
-                      }`
+                      `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
                     }
                   >
                     <Icon className="w-5 h-5" />
@@ -62,6 +71,15 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+              title="Switch Language"
+            >
+              <Globe className="w-5 h-5" />
+              <span className="text-sm font-medium">{i18n.language === 'en' ? 'VI' : 'EN'}</span>
+            </button>
+
             {!isAdmin && (
               <Link
                 to="/cart"
@@ -81,7 +99,7 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
             >
               <Settings className="w-4 h-4" />
-              <span>Switch to {isAdmin ? 'User' : 'Admin'}</span>
+              <span>{isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}</span>
             </button>
 
             <button
@@ -89,7 +107,7 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              <span>Logout</span>
+              <span>{t('common.logout')}</span>
             </button>
 
             <button
@@ -111,10 +129,10 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.to === '/admin' || item.to === '/dashboard'}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'
-                    }`
+                    `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
                   }
                 >
                   <Icon className="w-5 h-5" />
@@ -124,13 +142,23 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
             })}
             <button
               onClick={() => {
+                toggleLanguage();
+                setMobileMenuOpen(false);
+              }}
+              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+            >
+              <Globe className="w-5 h-5" />
+              Switch Language ({i18n.language === 'en' ? 'Tiếng Việt' : 'English'})
+            </button>
+            <button
+              onClick={() => {
                 onToggleUserMode();
                 setMobileMenuOpen(false);
               }}
               className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
             >
               <Settings className="w-5 h-5" />
-              Switch to {isAdmin ? 'User' : 'Admin'}
+              {isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}
             </button>
             <button
               onClick={() => {
@@ -140,7 +168,7 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
             >
               <LogOut className="w-5 h-5" />
-              Logout
+              {t('common.logout')}
             </button>
           </div>
         </div>

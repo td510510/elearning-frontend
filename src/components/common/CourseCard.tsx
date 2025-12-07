@@ -1,6 +1,7 @@
 import { Star, Clock, BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { Course } from '../../data/mockData';
+import type { Course } from '@/data/mockData';
+import { useTranslation } from 'react-i18next';
 
 interface CourseCardProps {
   course: Course;
@@ -10,6 +11,8 @@ interface CourseCardProps {
 
 export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
   return (
     <div
       onClick={onClick ?? (() => navigate(`/courses/${course.id}`))}
@@ -54,7 +57,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
         {showProgress && course.isEnrolled && course.progress !== undefined ? (
           <div className="mb-4">
             <div className="flex justify-between mb-2">
-              <span className="text-gray-600">Progress</span>
+              <span className="text-gray-600">{t('common.progress')}</span>
               <span className="text-gray-900">{course.progress}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -67,7 +70,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
         ) : null}
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-          <p className="text-gray-600">by {course.instructor}</p>
+          <p className="text-gray-600">{t('common.by')} {course.instructor}</p>
           {course.isEnrolled ? (
             <button
               onClick={(e) => {
@@ -76,7 +79,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
               }}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Continue
+              {t('common.continue')}
             </button>
           ) : (
             <p className="text-gray-900">${course.price}</p>
