@@ -1,15 +1,17 @@
 import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { courses, lessons } from '@/data/mockData';
+import { useTranslation } from 'react-i18next';
 
 export function CourseDetail() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
   const course = courses.find((c) => c.id === courseId);
   const courseLessons = lessons.filter((l) => l.courseId === courseId);
 
   if (!course) {
-    return <div className="text-center py-12">Course not found</div>;
+    return <div className="text-center py-12">{t('courseDetail.courseNotFound')}</div>;
   }
 
   const completedLessons = courseLessons.filter((l) => l.completed).length;
@@ -29,29 +31,29 @@ export function CourseDetail() {
               <div className="flex flex-wrap gap-6 mb-6">
                 <div className="flex items-center gap-2">
                   <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                  <span>{course.rating} Rating</span>
+                  <span>{course.rating} {t('courseDetail.rating')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Users className="w-5 h-5" />
-                  <span>{course.enrolled.toLocaleString()} Students</span>
+                  <span>{course.enrolled.toLocaleString()} {t('courseDetail.students')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5" />
-                  <span>{course.duration}</span>
+                  <span>{course.duration.replace('hours', t('common.hours'))}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
-                  <span>{course.lessons} Lessons</span>
+                  <span>{course.lessons} {t('courseDetail.lessons')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-4">
                 {course.isEnrolled ? (
-                  <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">Continue Learning</button>
+                  <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
                 ) : (
                   <>
-                    <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">Enroll Now - ${course.price}</button>
+                    <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.enrollNow')} - ${course.price}</button>
                     {course.hasSample && sampleLessons.length > 0 && (
-                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors">Try Sample Lesson</button>
+                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors">{t('courseDetail.trySample')}</button>
                     )}
                   </>
                 )}
@@ -74,14 +76,13 @@ export function CourseDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
-              <h2 className="text-gray-900 mb-4">About This Course</h2>
+              <h2 className="text-gray-900 mb-4">{t('courseDetail.aboutCourse')}</h2>
               <p className="text-gray-600 mb-4">{course.description}</p>
-              <p className="text-gray-600">This comprehensive course will take you from beginner to advanced level. You'll work on real-world projects and learn industry best practices from experienced instructors.</p>
             </div>
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
-              <h2 className="text-gray-900 mb-4">What You'll Learn</h2>
+              <h2 className="text-gray-900 mb-4">{t('courseDetail.whatYouLearn')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {["Master the fundamentals and advanced concepts", "Build real-world projects from scratch", "Best practices and industry standards", "Problem-solving and debugging skills", "Work with modern tools and frameworks", "Portfolio-ready projects"].map((item, index) => (
+                {course.learnPoints?.map((item, index) => (
                   <div key={index} className="flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{item}</span>
@@ -90,7 +91,7 @@ export function CourseDetail() {
               </div>
             </div>
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h2 className="text-gray-900 mb-4">Course Content</h2>
+              <h2 className="text-gray-900 mb-4">{t('courseDetail.courseContent')}</h2>
               <div className="space-y-2">
                 {courseLessons.map((lesson) => {
                   const Icon = lesson.type === 'video' ? Play : lesson.type === 'reading' ? FileText : CheckCircle2;
@@ -114,22 +115,22 @@ export function CourseDetail() {
           </div>
           <div className="lg:col-span-1">
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
-              <h3 className="text-gray-900 mb-4">Instructor</h3>
+              <h3 className="text-gray-900 mb-4">{t('courseDetail.instructor')}</h3>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full" />
                 <div>
                   <p className="text-gray-900">{course.instructor}</p>
-                  <p className="text-gray-600">Senior Instructor</p>
+                  <p className="text-gray-600">{course.instructorTitle}</p>
                 </div>
               </div>
-              <p className="text-gray-600">Expert instructor with 10+ years of industry experience and thousands of successful students.</p>
+              <p className="text-gray-600">{course.instructorBio}</p>
             </div>
             {course.isEnrolled && course.progress !== undefined && (
               <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
-                <h3 className="text-gray-900 mb-4">Your Progress</h3>
+                <h3 className="text-gray-900 mb-4">{t('courseDetail.yourProgress')}</h3>
                 <div className="mb-4">
                   <div className="flex justify-between mb-2">
-                    <span className="text-gray-600">Overall Progress</span>
+                    <span className="text-gray-600">{t('courseDetail.overallProgress')}</span>
                     <span className="text-gray-900">{course.progress}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
@@ -137,19 +138,19 @@ export function CourseDetail() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between py-3 border-t border-gray-100">
-                  <span className="text-gray-600">Lessons Completed</span>
+                  <span className="text-gray-600">{t('courseDetail.lessonsCompleted')}</span>
                   <span className="text-gray-900">{completedLessons}/{courseLessons.length}</span>
                 </div>
               </div>
             )}
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-gray-900 mb-4">This Course Includes</h3>
+              <h3 className="text-gray-900 mb-4">{t('courseDetail.includes')}</h3>
               <div className="space-y-3">
                 {[
-                  { icon: Clock, text: `${course.duration} on-demand video` },
-                  { icon: FileText, text: 'Downloadable resources' },
-                  { icon: Award, text: 'Certificate of completion' },
-                  { icon: BookOpen, text: 'Lifetime access' },
+                  { icon: Clock, text: `${course.duration} ${t('courseDetail.onDemandVideo')}` },
+                  { icon: FileText, text: t('courseDetail.downloadableResources') },
+                  { icon: Award, text: t('courseDetail.certificateCompletion') },
+                  { icon: BookOpen, text: t('courseDetail.lifetimeAccess') },
                 ].map((item, index) => (
                   <div key={index} className="flex items-center gap-3 text-gray-700">
                     <item.icon className="w-5 h-5 text-blue-600" />

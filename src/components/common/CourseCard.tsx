@@ -25,7 +25,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           className="w-full h-full object-cover"
         />
         <div className="absolute top-3 right-3 bg-white px-3 py-1 rounded-full">
-          <span className="text-gray-700">{course.level}</span>
+          <span className="text-gray-700">{t(`levels.${course.level}`)}</span>
         </div>
       </div>
 
@@ -46,7 +46,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           </div>
           <div className="flex items-center gap-1">
             <Clock className="w-4 h-4" />
-            <span>{course.duration}</span>
+            <span>{course.duration.replace('hours', t('common.hours'))}</span>
           </div>
           <div className="flex items-center gap-1">
             <BookOpen className="w-4 h-4" />

@@ -3,6 +3,8 @@ export interface Course {
   title: string;
   description: string;
   instructor: string;
+  instructorTitle: string;
+  instructorBio: string;
   thumbnail: string;
   category: string;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
@@ -14,6 +16,7 @@ export interface Course {
   isEnrolled?: boolean;
   progress?: number;
   hasSample?: boolean;
+  learnPoints: string[];
 }
 
 export interface Lesson {
@@ -85,6 +88,8 @@ export const courses: Course[] = [
     title: 'Complete Web Development Bootcamp',
     description: 'Master web development with HTML, CSS, JavaScript, React, Node.js and more. Build real-world projects and launch your career.',
     instructor: 'Sarah Johnson',
+    instructorTitle: 'Senior Instructor',
+    instructorBio: 'Expert full-stack developer with 15 years of experience in building scalable web applications. Former Lead Engineer at TechCorp.',
     thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
     category: 'Web Development',
     level: 'Beginner',
@@ -96,12 +101,22 @@ export const courses: Course[] = [
     isEnrolled: true,
     progress: 45,
     hasSample: true,
+    learnPoints: [
+      'Master HTML5, CSS3, and modern JavaScript (ES6+)',
+      'Build responsive real-world websites and applications',
+      'Understand React.js core concepts and hooks',
+      'Backend development with Node.js and Express',
+      'Database management with MongoDB and SQL',
+      'Deploy applications to cloud platforms like Heroku'
+    ]
   },
   {
     id: '2',
     title: 'Data Science & Machine Learning',
     description: 'Learn Python, statistics, machine learning algorithms, and data visualization. Work on real-world datasets.',
     instructor: 'Dr. Michael Chen',
+    instructorTitle: 'Principal Data Scientist',
+    instructorBio: 'PhD in Computer Science with focus on AI. Published author and researcher in deep learning methodologies.',
     thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
     category: 'Data Science',
     level: 'Intermediate',
@@ -113,12 +128,22 @@ export const courses: Course[] = [
     isEnrolled: true,
     progress: 23,
     hasSample: true,
+    learnPoints: [
+      'Python programming for Data Science and Analysis',
+      'Statistical analysis and hypothesis testing',
+      'Machine Learning algorithms from scratch',
+      'Deep Learning with TensorFlow and Keras',
+      'Data Visualization with Matplotlib and Seaborn',
+      'Natural Language Processing fundamentals'
+    ]
   },
   {
     id: '3',
     title: 'UI/UX Design Masterclass',
     description: 'Design beautiful and user-friendly interfaces. Learn Figma, user research, prototyping, and design systems.',
     instructor: 'Emma Williams',
+    instructorTitle: 'Lead Product Designer',
+    instructorBio: 'Award-winning designer with a portfolio spanning fintech, healthcare, and e-commerce consumer apps.',
     thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80',
     category: 'Design',
     level: 'Beginner',
@@ -129,12 +154,22 @@ export const courses: Course[] = [
     price: 79.99,
     isEnrolled: false,
     hasSample: true,
+    learnPoints: [
+      'Master Figma for UI design and prototyping',
+      'Conduct effective User Research and Usability Testing',
+      'Create comprehensive Design Systems and Style Guides',
+      'Understand Color Theory and Typography in digital design',
+      'Design responsive interfaces for Mobile and Web',
+      'Build a professional Design Portfolio'
+    ]
   },
   {
     id: '4',
     title: 'Mobile App Development with React Native',
     description: 'Build cross-platform mobile apps for iOS and Android using React Native and JavaScript.',
     instructor: 'David Martinez',
+    instructorTitle: 'Mobile Architecture Specialist',
+    instructorBio: 'Mobile development expert who has shipped 20+ apps to App Store and Google Play. Passionate about clean architecture.',
     thumbnail: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=80',
     category: 'Mobile Development',
     level: 'Intermediate',
@@ -146,12 +181,22 @@ export const courses: Course[] = [
     isEnrolled: true,
     progress: 67,
     hasSample: true,
+    learnPoints: [
+      'Build native mobile apps for iOS and Android',
+      'Master React Native core components and APIs',
+      'Implement Navigation with React Navigation',
+      'Handle State Management with Redux and Context',
+      'Integrate native device features (Camera, Maps, Location)',
+      'Publish apps to Apple App Store and Google Play'
+    ]
   },
   {
     id: '5',
     title: 'Digital Marketing Complete Course',
     description: 'Master SEO, social media marketing, content marketing, email marketing, and analytics.',
     instructor: 'Lisa Anderson',
+    instructorTitle: 'Marketing Director',
+    instructorBio: 'Helping businesses grow their online presence for over a decade. Specialist in growth hacking and viral marketing campaigns.',
     thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
     category: 'Marketing',
     level: 'Beginner',
@@ -162,12 +207,22 @@ export const courses: Course[] = [
     price: 69.99,
     isEnrolled: false,
     hasSample: false,
+    learnPoints: [
+      'Develop comprehensive Digital Marketing strategies',
+      'Master SEO to improve website ranking',
+      'Run effective Social Media campaigns (FB, IG, LinkedIn)',
+      'Create engaging Content Marketing plans',
+      'Analyze performance with Google Analytics',
+      'Implement Email Marketing automation'
+    ]
   },
   {
     id: '6',
     title: 'Cloud Computing with AWS',
     description: 'Learn Amazon Web Services, cloud architecture, deployment, and DevOps practices.',
     instructor: 'James Wilson',
+    instructorTitle: 'Senior Cloud Architect',
+    instructorBio: 'AWS Certified Solutions Architect with background in enterprise infrastructure migration and scaling globally distributed systems.',
     thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
     category: 'Cloud Computing',
     level: 'Advanced',
@@ -178,6 +233,14 @@ export const courses: Course[] = [
     price: 129.99,
     isEnrolled: false,
     hasSample: true,
+    learnPoints: [
+      'Understand Cloud Computing core concepts',
+      'Master AWS services (EC2, S3, RDS, Lambda)',
+      'Design highly available and scalable architectures',
+      'Implement Security and IAM best practices',
+      'Deploy Serverless applications',
+      'Prepare for AWS Solutions Architect certification'
+    ]
   },
 ];
 
@@ -419,5 +482,36 @@ export const orders: Order[] = [
     status: 'refunded',
     paymentMethod: 'Credit Card',
     orderDate: '2024-02-20',
+  },
+];
+
+export interface Certificate {
+  id: string;
+  courseTitle: string;
+  instructor: string;
+  completionDate: string;
+  certificateId: string;
+  grade: string;
+  studentName: string;
+}
+
+export const certificates: Certificate[] = [
+  {
+    id: '1',
+    courseTitle: 'Complete Web Development Bootcamp',
+    instructor: 'Sarah Johnson',
+    completionDate: 'December 15, 2024',
+    certificateId: 'CERT-WD-2024-001',
+    grade: 'A',
+    studentName: 'Alex Smith',
+  },
+  {
+    id: '2',
+    courseTitle: 'UI/UX Design Masterclass',
+    instructor: 'Emma Williams',
+    completionDate: 'November 20, 2024',
+    certificateId: 'CERT-UX-2024-002',
+    grade: 'A+',
+    studentName: 'Alex Smith',
   },
 ];

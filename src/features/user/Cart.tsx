@@ -2,6 +2,7 @@ import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCartStore } from '@/store/cartStore';
 
+
 export function Cart() {
   const navigate = useNavigate();
   // Lấy data và hàm xóa từ store thay vì state cục bộ
