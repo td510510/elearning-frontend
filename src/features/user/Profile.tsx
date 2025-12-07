@@ -1,7 +1,11 @@
 import { Mail, Calendar, Award, BookOpen, Clock, Edit } from 'lucide-react';
 import { courses } from '@/data/mockData';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 export function Profile() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const enrolledCourses = courses.filter(c => c.isEnrolled);
   const completedCourses = 2;
   const totalHours = 127;
@@ -27,7 +31,7 @@ export function Profile() {
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
-                <span>Joined January 2024</span>
+                <span>{t('profile.joined')} January 2024</span>
               </div>
             </div>
           </div>
@@ -40,7 +44,7 @@ export function Profile() {
               <BookOpen className="w-6 h-6 text-blue-600" />
             </div>
             <div>
-              <p className="text-gray-600">Enrolled Courses</p>
+              <p className="text-gray-600">{t('profile.enrolledCourses')}</p>
               <p className="text-gray-900">{enrolledCourses.length}</p>
             </div>
           </div>
@@ -51,7 +55,7 @@ export function Profile() {
               <Award className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <p className="text-gray-600">Completed</p>
+              <p className="text-gray-600">{t('profile.completed')}</p>
               <p className="text-gray-900">{completedCourses}</p>
             </div>
           </div>
@@ -62,14 +66,14 @@ export function Profile() {
               <Clock className="w-6 h-6 text-purple-600" />
             </div>
             <div>
-              <p className="text-gray-600">Learning Hours</p>
+              <p className="text-gray-600">{t('profile.learningHours')}</p>
               <p className="text-gray-900">{totalHours}h</p>
             </div>
           </div>
         </div>
       </div>
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-        <h2 className="text-gray-900 mb-6">My Courses</h2>
+        <h2 className="text-gray-900 mb-6">{t('profile.myCourses')}</h2>
         <div className="space-y-4">
           {enrolledCourses.map(course => (
             <div key={course.id} className="border border-gray-200 rounded-lg p-4">
@@ -77,11 +81,11 @@ export function Profile() {
                 <img src={course.thumbnail} alt={course.title} className="w-32 h-20 object-cover rounded-lg" />
                 <div className="flex-1">
                   <h3 className="text-gray-900 mb-1">{course.title}</h3>
-                  <p className="text-gray-600 mb-3">by {course.instructor}</p>
+                  <p className="text-gray-600 mb-3">{t('common.by')} {course.instructor}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex-1 max-w-md">
                       <div className="flex justify-between mb-1">
-                        <span className="text-gray-600">Progress</span>
+                        <span className="text-gray-600">{t('common.progress')}</span>
                         <span className="text-gray-900">{course.progress}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
@@ -96,19 +100,19 @@ export function Profile() {
         </div>
       </div>
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h2 className="text-gray-900 mb-6">Certificates</h2>
+        <h2 className="text-gray-900 mb-6">{t('profile.certificates')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="border-2 border-gray-200 rounded-lg p-6 bg-gradient-to-br from-blue-50 to-purple-50">
             <Award className="w-12 h-12 text-blue-600 mb-3" />
-            <h3 className="text-gray-900 mb-2">Web Development</h3>
-            <p className="text-gray-600 mb-3">Completed December 2024</p>
-            <button className="text-blue-600 hover:text-blue-700">View Certificate</button>
+            <h3 className="text-gray-900 mb-2">{t('profile.webDevelopment')}</h3>
+            <p className="text-gray-600 mb-3">{t('profile.completedDate', { date: 'December 2024' })}</p>
+            <button onClick={() => navigate('/verify/CERT-WD-2024-001')} className="text-blue-600 hover:text-blue-700">{t('profile.viewCertificate')}</button>
           </div>
           <div className="border-2 border-gray-200 rounded-lg p-6 bg-gradient-to-br from-green-50 to-blue-50">
             <Award className="w-12 h-12 text-green-600 mb-3" />
-            <h3 className="text-gray-900 mb-2">UI/UX Design</h3>
-            <p className="text-gray-600 mb-3">Completed November 2024</p>
-            <button className="text-blue-600 hover:text-blue-700">View Certificate</button>
+            <h3 className="text-gray-900 mb-2">{t('profile.uiUxDesign')}</h3>
+            <p className="text-gray-600 mb-3">{t('profile.completedDate', { date: 'November 2024' })}</p>
+            <button onClick={() => navigate('/verify/CERT-UX-2024-002')} className="text-blue-600 hover:text-blue-700">{t('profile.viewCertificate')}</button>
           </div>
         </div>
       </div>

@@ -3,14 +3,16 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCartStore } from '@/store/cartStore';
+import { appConfig } from '@/config/app.config';
 
 interface NavbarProps {
-  isAdmin: boolean;
-  onToggleUserMode: () => void;
-  onLogout: () => void;
+  isAdmin?: boolean;
+  onToggleUserMode?: () => void;
+  onLogout?: () => void;
+  isLoggedIn?: boolean;
 }
 
-export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
+export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn = true }: NavbarProps) {
   const { t, i18n } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const items = useCartStore((state) => state.items);
@@ -38,16 +40,16 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
     { to: '/admin/orders', label: t('common.orders'), icon: ShoppingCart },
   ];
 
-  const navItems = isAdmin ? adminNavItems : userNavItems;
+  const navItems = isLoggedIn ? (isAdmin ? adminNavItems : userNavItems) : [];
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center gap-8">
-            <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-2">
+            <Link to={isLoggedIn ? (isAdmin ? '/admin' : '/dashboard') : '/'} className="flex items-center gap-2">
               <GraduationCap className="w-8 h-8 text-blue-600" />
-              <span className="text-blue-600">{isAdmin ? t('common.adminPanel') : t('common.learnHub')}</span>
+              <span className="text-blue-600">{isAdmin ? t('common.adminPanel') : appConfig.appName}</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-1">
@@ -80,7 +82,7 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               <span className="text-sm font-medium">{i18n.language === 'en' ? 'VI' : 'EN'}</span>
             </button>
 
-            {!isAdmin && (
+            {isLoggedIn && !isAdmin && (
               <Link
                 to="/cart"
                 className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -94,21 +96,35 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               </Link>
             )}
 
-            <button
-              onClick={onToggleUserMode}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-            >
-              <Settings className="w-4 h-4" />
-              <span>{isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}</span>
-            </button>
+            {isLoggedIn && onToggleUserMode && (
+              <button
+                onClick={onToggleUserMode}
+                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+              >
+                <Settings className="w-4 h-4" />
+                <span>{isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}</span>
+              </button>
+            )}
 
-            <button
-              onClick={onLogout}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>{t('common.logout')}</span>
-            </button>
+            {isLoggedIn && onLogout && (
+              <button
+                onClick={onLogout}
+                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{t('common.logout')}</span>
+              </button>
+            )}
+
+            {!isLoggedIn && (
+              <Link
+                to="/login"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <User className="w-4 h-4" />
+                <span>{t('common.login')}</span>
+              </Link>
+            )}
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -150,26 +166,40 @@ export function Navbar({ isAdmin, onToggleUserMode, onLogout }: NavbarProps) {
               <Globe className="w-5 h-5" />
               Switch Language ({i18n.language === 'en' ? 'Tiếng Việt' : 'English'})
             </button>
-            <button
-              onClick={() => {
-                onToggleUserMode();
-                setMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <Settings className="w-5 h-5" />
-              {isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}
-            </button>
-            <button
-              onClick={() => {
-                onLogout();
-                setMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <LogOut className="w-5 h-5" />
-              {t('common.logout')}
-            </button>
+            {isLoggedIn && onToggleUserMode && (
+              <button
+                onClick={() => {
+                  onToggleUserMode();
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+              >
+                <Settings className="w-5 h-5" />
+                {isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}
+              </button>
+            )}
+            {isLoggedIn && onLogout && (
+              <button
+                onClick={() => {
+                  onLogout();
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+              >
+                <LogOut className="w-5 h-5" />
+                {t('common.logout')}
+              </button>
+            )}
+            {!isLoggedIn && (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+              >
+                <User className="w-5 h-5" />
+                {t('common.login')}
+              </Link>
+            )}
           </div>
         </div>
       )}

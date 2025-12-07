@@ -10,6 +10,7 @@ import { Profile } from '@/features/user/Profile';
 import { Cart } from '@/features/user/Cart';
 import { Checkout } from '@/features/user/Checkout';
 import { Certificates } from '@/features/user/Certificates';
+import { VerificationPage } from '@/features/user/VerificationPage';
 import { AdminDashboard } from '@/features/admin/AdminDashboard';
 import { CourseManagement } from '@/features/admin/CourseManagement';
 import { UserManagement } from '@/features/admin/UserManagement';
@@ -52,6 +53,9 @@ export default function App() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/certificates" element={<Certificates />} />
       </Route>
+
+      {/* Public routes */}
+      <Route path="/verify/:certificateId" element={<VerificationPage />} />
 
       {/* Admin protected routes */}
       <Route path="/admin" element={<AdminLayout isLoggedIn={isLoggedIn} isAdmin={isAdmin} toggleUserMode={toggleUserMode} handleLogout={handleLogout} />}>
