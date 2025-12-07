@@ -1,0 +1,124 @@
+{
+    "common": {
+        "dashboard": "Trang chủ",
+        "courses": "Khóa học",
+        "lectures": "Bài giảng",
+        "videos": "Video",
+        "categories": "Danh mục",
+        "users": "Người dùng",
+        "orders": "Đơn hàng",
+        "certificates": "Chứng chỉ",
+        "profile": "Hồ sơ",
+        "adminPanel": "Trang Quản trị",
+        "learnHub": "StudyHub",
+        "switchToAdmin": "Vào trang Admin",
+        "switchToUser": "Vào trang Học viên",
+        "logout": "Đăng xuất",
+        "progress": "Tiến độ",
+        "continue": "Học tiếp",
+        "by": "bởi"
+    },
+    "auth": {
+        "welcomeBack": "Chào mừng trở lại"
+    },
+    "dashboard": {
+        "welcomeUser": "Xin chào, {{name}}!",
+        "continueJourney": "Tiếp tục hành trình học tập của bạn",
+        "enrolledCourses": "Khóa học đã tham gia",
+        "learningHours": "Giờ học",
+        "completed": "Đã hoàn thành",
+        "courses": "khóa học",
+        "certificates": "Chứng chỉ",
+        "continueLearning": "Tiếp tục học",
+        "viewAll": "Xem tất cả",
+        "recommended": "Đề xuất cho bạn",
+        "browseAll": "Xem thêm"
+    },
+    "coursesPage": {
+        "exploreTitle": "Khám phá khóa học",
+        "exploreSubtitle": "Tìm kiếm hành trình học tập tiếp theo của bạn",
+        "searchPlaceholder": "Tìm kiếm khóa học...",
+        "category": "Danh mục",
+        "level": "Trình độ",
+        "all": "Tất cả",
+        "showing": "Đang hiển thị",
+        "noCoursesFound": "Không tìm thấy khóa học nào phù hợp"
+    },
+    "admin": {
+        "lectures": {
+            "title": "Quản lý bài giảng",
+            "subtitle": "Quản lý các bài giảng và tiết học",
+            "addLecture": "Thêm bài giảng",
+            "stats": {
+                "total": "Tổng số bài giảng",
+                "video": "Bài giảng video",
+                "reading": "Tài liệu đọc",
+                "quiz": "Bài kiểm tra"
+            },
+            "searchPlaceholder": "Tìm kiếm bài giảng...",
+            "allCourses": "Tất cả khóa học",
+            "table": {
+                "lecture": "Bài giảng",
+                "course": "Khóa học",
+                "type": "Loại",
+                "duration": "Thời lượng",
+                "status": "Trạng thái",
+                "actions": "Hành động"
+            },
+            "sample": "Học thử",
+            "published": "Đã xuất bản",
+            "modal": {
+                "title": "Thêm bài giảng mới",
+                "course": "Khóa học",
+                "lectureTitle": "Tiêu đề bài giảng",
+                "enterTitle": "Nhập tiêu đề bài giảng",
+                "type": "Loại",
+                "duration": "Thời lượng",
+                "durationPlaceholder": "vd: 45 phút",
+                "markSample": "Đánh dấu là bài học thử/xem trước",
+                "cancel": "Hủy",
+                "create": "Tạo bài giảng"
+            }
+        },
+        "videos": {
+            "title": "Quản lý video",
+            "subtitle": "Tải lên và quản lý video khóa học",
+            "uploadVideo": "Tải lên Video",
+            "stats": {
+                "total": "Tổng số video",
+                "storage": "Dung lượng lưu trữ",
+                "views": "Lượt xem",
+                "processing": "Đang xử lý"
+            },
+            "searchPlaceholder": "Tìm kiếm video...",
+            "filters": {
+                "allStatus": "Tất cả trạng thái",
+                "ready": "Sẵn sàng",
+                "processing": "Đang xử lý",
+                "error": "Lỗi"
+            },
+            "table": {
+                "video": "Video",
+                "course": "Khóa học",
+                "duration": "Thời lượng",
+                "size": "Dung lượng",
+                "views": "Lượt xem",
+                "status": "Trạng thái",
+                "actions": "Hành động"
+            },
+            "modal": {
+                "title": "Tải lên video mới",
+                "course": "Khóa học",
+                "videoTitle": "Tiêu đề video",
+                "enterTitle": "Nhập tiêu đề video",
+                "videoFile": "Tập tin video",
+                "clickToUpload": "Nhấn để tải lên hoặc kéo thả",
+                "fileHint": "MP4, MOV, AVI (tối đa 2GB)",
+                "duration": "Thời lượng",
+                "format": "Định dạng",
+                "cancel": "Hủy",
+                "upload": "Tải lên Video"
+            }
+        }
+    }
+}

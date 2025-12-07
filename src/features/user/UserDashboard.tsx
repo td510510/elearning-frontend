@@ -1,10 +1,14 @@
 import { BookOpen, Clock, Award, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { courses } from '@/data/mockData';
+import { courses, users } from '@/data/mockData';
 import { CourseCard } from '@/components/common/CourseCard';
+import { useTranslation } from 'react-i18next';
 
 export function UserDashboard() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const currentUser = users[0]; // Lấy user đầu tiên làm mẫu (John Smith)
+
   const enrolledCourses = courses.filter(c => c.isEnrolled);
   const totalLearningHours = 127;
   const coursesCompleted = 2;
@@ -15,8 +19,8 @@ export function UserDashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-gray-900 mb-2">Welcome back, Alex!</h1>
-        <p className="text-gray-600">Continue your learning journey</p>
+        <h1 className="text-gray-900 mb-2">{t('dashboard.welcomeUser', { name: currentUser.name })}</h1>
+        <p className="text-gray-600">{t('dashboard.continueJourney')}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
@@ -26,7 +30,7 @@ export function UserDashboard() {
             </div>
             <TrendingUp className="w-5 h-5 text-green-500" />
           </div>
-          <p className="text-gray-600 mb-1">Enrolled Courses</p>
+          <p className="text-gray-600 mb-1">{t('dashboard.enrolledCourses')}</p>
           <p className="text-gray-900">{enrolledCourses.length}</p>
         </div>
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
@@ -35,7 +39,7 @@ export function UserDashboard() {
               <Clock className="w-6 h-6 text-purple-600" />
             </div>
           </div>
-          <p className="text-gray-600 mb-1">Learning Hours</p>
+          <p className="text-gray-600 mb-1">{t('dashboard.learningHours')}</p>
           <p className="text-gray-900">{totalLearningHours}h</p>
         </div>
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
@@ -44,8 +48,8 @@ export function UserDashboard() {
               <Award className="w-6 h-6 text-green-600" />
             </div>
           </div>
-          <p className="text-gray-600 mb-1">Completed</p>
-          <p className="text-gray-900">{coursesCompleted} courses</p>
+          <p className="text-gray-600 mb-1">{t('dashboard.completed')}</p>
+          <p className="text-gray-900">{coursesCompleted} {t('dashboard.courses')}</p>
         </div>
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between mb-4">
@@ -53,19 +57,19 @@ export function UserDashboard() {
               <Award className="w-6 h-6 text-orange-600" />
             </div>
           </div>
-          <p className="text-gray-600 mb-1">Certificates</p>
+          <p className="text-gray-600 mb-1">{t('dashboard.certificates')}</p>
           <p className="text-gray-900">{certificatesEarned}</p>
         </div>
       </div>
       {continueLearning.length > 0 && (
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-gray-900">Continue Learning</h2>
+            <h2 className="text-gray-900">{t('dashboard.continueLearning')}</h2>
             <button
               onClick={() => navigate('/courses')}
               className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
             >
-              View All
+              {t('dashboard.viewAll')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -83,12 +87,12 @@ export function UserDashboard() {
       )}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-gray-900">Recommended for You</h2>
+          <h2 className="text-gray-900">{t('dashboard.recommended')}</h2>
           <button
             onClick={() => navigate('/courses')}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
           >
-            Browse All
+            {t('dashboard.browseAll')}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
