@@ -7,12 +7,13 @@
         "categories": "Danh mục",
         "users": "Người dùng",
         "orders": "Đơn hàng",
-        "certificates": "Chứng chỉ",
+        "certificateInfo": "Thông tin chứng chỉ",
         "profile": "Hồ sơ",
-        "adminPanel": "Trang Quản trị",
+        "adminPanel": "Quản trị",
         "learnHub": "StudyClub",
-        "switchToAdmin": "Vào trang Admin",
-        "switchToUser": "Vào trang Học viên",
+        "purchaseHistory": "Lịch sử mua hàng",
+        "switchToAdmin": "Admin",
+        "switchToUser": "Học viên",
         "logout": "Đăng xuất",
         "login": "Đăng nhập",
         "email": "Địa chỉ Email",
@@ -29,7 +30,9 @@
         "hours": "giờ",
         "progress": "Tiến độ",
         "continue": "Học tiếp",
-        "by": "bởi"
+        "by": "bởi",
+        "courseManagement": "Quản lý khóa học",
+        "account": "Tài khoản"
     },
     "auth": {
         "welcomeBack": "Chào mừng trở lại"
@@ -61,6 +64,14 @@
         "Beginner": "Cơ bản",
         "Intermediate": "Trung cấp",
         "Advanced": "Nâng cao"
+    },
+    "categories": {
+        "Web Development": "Lập trình Web",
+        "Data Science": "Khoa học Dữ liệu",
+        "Design": "Thiết kế",
+        "Mobile Development": "Lập trình Di động",
+        "Marketing": "Tiếp thị",
+        "Cloud Computing": "Điện toán Đám mây"
     },
     "certificates": {
         "myCertificatesTitle": "Chứng chỉ của tôi",
@@ -145,6 +156,60 @@
             "viewAllCourses": "Xem tất cả khóa học",
             "hoursAgo": "{{count}} giờ trước",
             "dayAgo": "{{count}} ngày trước"
+        },
+        "orders": {
+            "title": "Quản lý đơn hàng",
+            "subtitle": "Theo dõi và quản lý giao dịch mua hàng",
+            "searchPlaceholder": "Tìm kiếm đơn hàng...",
+            "allStatuses": "Tất cả trạng thái",
+            "totalOrders": "Tổng đơn hàng",
+            "revenue": "Doanh thu",
+            "completed": "Hoàn thành",
+            "cancelled": "Đã hủy",
+            "refunded": "Hoàn tiền",
+            "pending": "Chờ xử lý",
+            "table": {
+                "order": "Đơn hàng",
+                "customer": "Khách hàng",
+                "items": "Sản phẩm",
+                "total": "Tổng tiền",
+                "status": "Trạng thái",
+                "date": "Ngày tạo",
+                "actions": "Thao tác"
+            },
+            "noOrders": "Không tìm thấy đơn hàng nào"
+        },
+        "users": {
+            "title": "Quản lý người dùng",
+            "subtitle": "Quản lý học viên, giảng viên và quản trị viên",
+            "searchPlaceholder": "Tìm kiếm người dùng...",
+            "allRoles": "Tất cả vai trò",
+            "roles": {
+                "student": "Học viên",
+                "instructor": "Giảng viên",
+                "admin": "Quản trị viên"
+            },
+            "stats": {
+                "total": "Tổng người dùng",
+                "students": "Học viên",
+                "instructors": "Giảng viên",
+                "active": "Hoạt động"
+            },
+            "table": {
+                "user": "Người dùng",
+                "role": "Vai trò",
+                "enrolled": "Đã tham gia",
+                "completed": "Hoàn thành",
+                "hours": "Giờ học",
+                "status": "Trạng thái",
+                "actions": "Thao tác"
+            },
+            "actions": {
+                "sendEmail": "Gửi Email",
+                "viewDetails": "Xem chi tiết",
+                "banUser": "Cấm người dùng"
+            },
+            "noUsersFound": "Không tìm thấy người dùng nào phù hợp"
         },
         "courses": {
             "title": "Quản lý khóa học",
@@ -250,5 +315,73 @@
                 "upload": "Tải lên Video"
             }
         }
+    },
+    "learning": {
+        "contentNotFound": "Không tìm thấy nội dung khóa học",
+        "lesson": "Bài học",
+        "of": "trong số",
+        "previous": "Trước",
+        "next": "Tiếp theo",
+        "markComplete": "Đánh dấu hoàn thành",
+        "courseContent": "Nội dung khóa học",
+        "completed": "hoàn thành",
+        "readingDescription": "Đây là bài học đọc. Trong ứng dụng thực tế, phần này sẽ chứa nội dung văn bản đầy đủ, bài báo hoặc tài liệu để học viên đọc và học tập.",
+        "readingNote": "Học viên có thể dành thời gian đọc tài liệu, ghi chú và tiến hành theo tốc độ của riêng mình.",
+        "quizDescription": "Đây là bài kiểm tra. Kiểm tra kiến thức của bạn với các câu hỏi tương tác.",
+        "sampleAnswer": "Tùy chọn câu trả lời mẫu"
+    },
+    "cart": {
+        "emptyTitle": "Giỏ hàng của bạn đang trống",
+        "emptySubtitle": "Hãy thêm khóa học vào giỏ hàng để bắt đầu học tập!",
+        "browseCourses": "Duyệt Khóa Học",
+        "title": "Giỏ Hàng",
+        "coursesInCart": "{{count}} khóa học trong giỏ",
+        "remove": "Xóa",
+        "orderSummary": "Tóm tắt đơn hàng",
+        "subtotal": "Tạm tính",
+        "tax": "Thuế (10%)",
+        "total": "Tổng cộng",
+        "checkout": "Thanh toán",
+        "continueShopping": "Tiếp tục mua sắm",
+        "guaranteeTitle": "Đảm bảo hoàn tiền trong 30 ngày",
+        "guaranteeSubtitle": "Hoàn tiền đầy đủ nếu bạn không hài lòng"
+    },
+    "checkout": {
+        "title": "Thanh toán",
+        "subtitle": "Hoàn tất mua hàng",
+        "paymentMethod": "Phương thức thanh toán",
+        "creditCard": "Thẻ tín dụng",
+        "paypal": "PayPal",
+        "cardNumber": "Số thẻ",
+        "cardholderName": "Tên chủ thẻ",
+        "expiryDate": "Ngày hết hạn",
+        "cvv": "Mã CVV",
+        "completePurchase": "Hoàn tất thanh toán",
+        "redirectPaypal": "Bạn sẽ được chuyển hướng đến PayPal để hoàn tất mua hàng",
+        "continuePaypal": "Tiếp tục với PayPal",
+        "securePayment": "Thông tin thanh toán của bạn được bảo mật và mã hóa",
+        "orderSummary": "Tóm tắt đơn hàng",
+        "subtotal": "Tạm tính",
+        "tax": "Thuế",
+        "total": "Tổng cộng",
+        "successTitle": "Thanh toán thành công!",
+        "successSubtitle": "Cảm ơn bạn đã mua hàng. Các khóa học đã có sẵn trong bảng điều khiển của bạn.",
+        "orderDetails": "Chi tiết đơn hàng",
+        "goToDashboard": "Về trang chủ",
+        "browseMore": "Xem thêm khóa học"
+    },
+    "purchaseHistory": {
+        "title": "Lịch sử mua hàng",
+        "subtitle": "Xem các giao dịch và hóa đơn của bạn",
+        "course": "Khóa học",
+        "amount": "Số tiền",
+        "date": "Ngày thanh toán",
+        "status": "Trạng thái thanh toán",
+        "status_completed": "Đã thanh toán",
+        "status_pending": "Đang xử lý",
+        "status_cancelled": "Đã hủy",
+        "status_refunded": "Đã hoàn tiền",
+        "noPurchases": "Không tìm thấy giao dịch nào",
+        "noPurchasesDesc": "Bạn chưa mua khóa học nào."
     }
 }

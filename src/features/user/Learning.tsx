@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CheckCircle2, Play, FileText, List, X } from 'lucide-react';
 import { courses, lessons } from '@/data/mockData';
+import { useTranslation } from 'react-i18next';
 
 export function Learning() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
   const course = courses.find(c => c.id === courseId);
   const courseLessons = lessons.filter(l => l.courseId === courseId);
@@ -12,7 +14,7 @@ export function Learning() {
   const [showSidebar, setShowSidebar] = useState(true);
 
   if (!course || courseLessons.length === 0) {
-    return <div className="text-center py-12">Course content not found</div>;
+    return <div className="text-center py-12">{t('learning.contentNotFound')}</div>;
   }
 
   const currentLesson = courseLessons[currentLessonIndex];
@@ -40,7 +42,7 @@ export function Learning() {
           </button>
           <div>
             <h2 className="text-white">{course.title}</h2>
-            <p className="text-gray-400">Lesson {currentLessonIndex + 1} of {courseLessons.length}</p>
+            <p className="text-gray-400">{t('learning.lesson')} {currentLessonIndex + 1} {t('learning.of')} {courseLessons.length}</p>
           </div>
         </div>
         <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 hover:bg-gray-700 rounded-lg transition-colors lg:hidden">
@@ -66,23 +68,23 @@ export function Learning() {
               <div className="max-w-3xl w-full p-8 bg-white m-4 rounded-lg overflow-auto">
                 <h2 className="text-gray-900 mb-6">{currentLesson.title}</h2>
                 <div className="prose max-w-none">
-                  <p className="text-gray-700 mb-4">This is a reading lesson. In a real application, this would contain the full text content, articles, or documentation for students to read and learn from.</p>
-                  <p className="text-gray-700 mb-4">Students can take their time to read through the material, take notes, and proceed at their own pace.</p>
+                  <p className="text-gray-700 mb-4">{t('learning.readingDescription')}</p>
+                  <p className="text-gray-700 mb-4">{t('learning.readingNote')}</p>
                 </div>
               </div>
             ) : (
               <div className="max-w-3xl w-full p-8 bg-white m-4 rounded-lg">
                 <h2 className="text-gray-900 mb-6">{currentLesson.title}</h2>
-                <p className="text-gray-700 mb-6">This is a quiz lesson. Test your knowledge with interactive questions.</p>
+                <p className="text-gray-700 mb-6">{t('learning.quizDescription')}</p>
                 <div className="space-y-4">
                   <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition-colors">
-                    <p className="text-gray-900">Sample Answer Option A</p>
+                    <p className="text-gray-900">{t('learning.sampleAnswer')} A</p>
                   </div>
                   <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition-colors">
-                    <p className="text-gray-900">Sample Answer Option B</p>
+                    <p className="text-gray-900">{t('learning.sampleAnswer')} B</p>
                   </div>
                   <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition-colors">
-                    <p className="text-gray-900">Sample Answer Option C</p>
+                    <p className="text-gray-900">{t('learning.sampleAnswer')} C</p>
                   </div>
                 </div>
               </div>
@@ -91,14 +93,14 @@ export function Learning() {
           <div className="bg-gray-800 border-t border-gray-700 px-6 py-4 flex items-center justify-between">
             <button onClick={handlePrevious} disabled={!canGoPrevious} className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${canGoPrevious ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-700/50 text-gray-500 cursor-not-allowed'}`}>
               <ChevronLeft className="w-5 h-5" />
-              Previous
+              {t('learning.previous')}
             </button>
             <button className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
               <CheckCircle2 className="w-5 h-5" />
-              Mark as Complete
+              {t('learning.markComplete')}
             </button>
             <button onClick={handleNext} disabled={!canGoNext} className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${canGoNext ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-700/50 text-gray-500 cursor-not-allowed'}`}>
-              Next
+              {t('learning.next')}
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
@@ -106,8 +108,8 @@ export function Learning() {
         {showSidebar && (
           <div className="w-full lg:w-96 bg-white border-l border-gray-200 flex flex-col overflow-hidden absolute lg:relative inset-0 lg:inset-auto z-10">
             <div className="p-4 border-b border-gray-200">
-              <h3 className="text-gray-900">Course Content</h3>
-              <p className="text-gray-600">{courseLessons.filter(l => l.completed).length} / {courseLessons.length} completed</p>
+              <h3 className="text-gray-900">{t('learning.courseContent')}</h3>
+              <p className="text-gray-600">{courseLessons.filter(l => l.completed).length} / {courseLessons.length} {t('learning.completed')}</p>
             </div>
             <div className="flex-1 overflow-auto">
               {courseLessons.map((lesson, index) => {

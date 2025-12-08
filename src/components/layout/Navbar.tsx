@@ -1,6 +1,6 @@
-import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut, Globe } from 'lucide-react';
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut, Globe, CreditCard, ChevronDown } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCartStore } from '@/store/cartStore';
 import { appConfig } from '@/config/app.config';
@@ -12,30 +12,77 @@ interface NavbarProps {
   isLoggedIn?: boolean;
 }
 
+interface NavItem {
+  to?: string;
+  label: string;
+  icon: any;
+  children?: NavItem[];
+}
+
 export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn = true }: NavbarProps) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const items = useCartStore((state) => state.items);
   const cartItemsCount = items.length;
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setOpenDropdown(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    setOpenDropdown(null);
+  }, [location.pathname]);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'en' ? 'vi' : 'en';
     i18n.changeLanguage(newLang);
   };
 
-  const userNavItems = [
+  const toggleDropdown = (label: string) => {
+    setOpenDropdown(openDropdown === label ? null : label);
+  };
+
+  // ... (items definitions) ...
+
+  const userNavItems: NavItem[] = [
     { to: '/dashboard', label: t('common.dashboard'), icon: LayoutDashboard },
     { to: '/courses', label: t('common.courses'), icon: BookOpen },
-    { to: '/certificates', label: t('common.certificates'), icon: Award },
-    { to: '/profile', label: t('common.profile'), icon: User },
+    {
+      label: t('common.account'),
+      icon: User,
+      children: [
+        { to: '/profile', label: t('common.profile'), icon: User },
+        { to: '/certificates', label: t('common.certificates'), icon: Award },
+        { to: '/purchase-history', label: t('common.purchaseHistory'), icon: CreditCard },
+      ]
+    },
   ];
 
-  const adminNavItems = [
-    { to: '/admin', label: t('common.dashboard'), icon: LayoutDashboard },
-    { to: '/admin/courses', label: t('common.courses'), icon: BookOpen },
-    { to: '/admin/lectures', label: t('common.lectures'), icon: BookOpen },
-    { to: '/admin/videos', label: t('common.videos'), icon: BookOpen },
-    { to: '/admin/categories', label: t('common.categories'), icon: LayoutDashboard },
+  const adminNavItems: NavItem[] = [
+    { to: '/admin/dashboard', label: t('common.dashboard'), icon: LayoutDashboard },
+    {
+      label: t('common.courseManagement'),
+      icon: BookOpen,
+      children: [
+        { to: '/admin/courses', label: t('common.courses'), icon: BookOpen },
+        { to: '/admin/categories', label: t('common.categories'), icon: LayoutDashboard },
+        { to: '/admin/lectures', label: t('common.lectures'), icon: BookOpen },
+        { to: '/admin/videos', label: t('common.videos'), icon: BookOpen },
+      ]
+    },
     { to: '/admin/users', label: t('common.users'), icon: User },
     { to: '/admin/orders', label: t('common.orders'), icon: ShoppingCart },
   ];
@@ -43,25 +90,62 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
   const navItems = isLoggedIn ? (isAdmin ? adminNavItems : userNavItems) : [];
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
+    <nav className="bg-white shadow-sm border-b border-gray-200 relative z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center gap-8">
-            <Link to={isLoggedIn ? (isAdmin ? '/admin' : '/dashboard') : '/'} className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+            <Link to={isLoggedIn ? (isAdmin ? '/admin/dashboard' : '/dashboard') : '/'} className="flex items-center gap-2 whitespace-nowrap">
               <GraduationCap className="w-8 h-8 text-blue-600" />
-              <span className="text-blue-600">{isAdmin ? t('common.adminPanel') : appConfig.appName}</span>
+              <span className="text-blue-600 font-bold">{isAdmin ? t('common.adminPanel') : appConfig.appName}</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-1">
-              {navItems.slice(0, 4).map((item) => {
+              {navItems.map((item, index) => {
                 const Icon = item.icon;
+
+                if (item.children) {
+                  const isActive = item.children.some(child => child.to === location.pathname);
+                  const isOpen = openDropdown === item.label;
+
+                  return (
+                    <div key={index} className="relative" ref={isOpen ? dropdownRef : null}>
+                      <button
+                        onClick={() => toggleDropdown(item.label)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${isActive || isOpen ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                      >
+                        <Icon className="w-5 h-5" />
+                        {item.label}
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      </button>
+
+                      {isOpen && (
+                        <div className="absolute top-full left-0 w-56 bg-white shadow-lg rounded-xl py-2 border border-gray-100 mt-1">
+                          {item.children.map((child) => (
+                            <NavLink
+                              key={child.to}
+                              to={child.to!}
+                              onClick={() => setOpenDropdown(null)}
+                              className={({ isActive }) =>
+                                `flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-blue-600 whitespace-nowrap ${isActive ? 'bg-blue-50 text-blue-600' : ''}`
+                              }
+                            >
+                              <child.icon className="w-4 h-4" />
+                              {child.label}
+                            </NavLink>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 return (
                   <NavLink
                     key={item.to}
-                    to={item.to}
-                    end={item.to === '/admin' || item.to === '/dashboard'}
+                    to={item.to!}
+                    end={item.to === '/admin/dashboard' || item.to === '/dashboard'}
                     className={({ isActive }) =>
-                      `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
+                      `flex items-center gap-2 px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
                     }
                   >
                     <Icon className="w-5 h-5" />
@@ -72,10 +156,10 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+              className="flex items-center gap-2 px-2 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
               title="Switch Language"
             >
               <Globe className="w-5 h-5" />
@@ -86,10 +170,11 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
               <Link
                 to="/cart"
                 className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                title={t('cart.title')}
               >
                 <ShoppingCart className="w-6 h-6 text-gray-600" />
                 {cartItemsCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs">
                     {cartItemsCount}
                   </span>
                 )}
@@ -99,7 +184,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {isLoggedIn && onToggleUserMode && (
               <button
                 onClick={onToggleUserMode}
-                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors whitespace-nowrap"
               >
                 <Settings className="w-4 h-4" />
                 <span>{isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}</span>
@@ -109,7 +194,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {isLoggedIn && onLogout && (
               <button
                 onClick={onLogout}
-                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t('common.logout')}</span>
@@ -139,13 +224,49 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-gray-200 bg-white">
           <div className="px-4 py-3 space-y-1">
-            {navItems.map((item) => {
+            {navItems.map((item, index) => {
               const Icon = item.icon;
+
+              if (item.children) {
+                const isExpanded = mobileExpanded === item.label;
+                return (
+                  <div key={index}>
+                    <button
+                      onClick={() => setMobileExpanded(isExpanded ? null : item.label)}
+                      className="w-full flex items-center justify-between px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Icon className="w-5 h-5" />
+                        {item.label}
+                      </div>
+                      <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isExpanded && (
+                      <div className="pl-4 space-y-1 mt-1">
+                        {item.children.map((child) => (
+                          <NavLink
+                            key={child.to}
+                            to={child.to!}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={({ isActive }) =>
+                              `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
+                            }
+                          >
+                            <child.icon className="w-4 h-4" />
+                            {child.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <NavLink
                   key={item.to}
-                  to={item.to}
-                  end={item.to === '/admin' || item.to === '/dashboard'}
+                  to={item.to!}
+                  end={item.to === '/admin/dashboard' || item.to === '/dashboard'}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
