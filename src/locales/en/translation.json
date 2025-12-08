@@ -213,6 +213,25 @@
             },
             "noUsersFound": "No users found matching your criteria"
         },
+        "categories": {
+            "title": "Category Management",
+            "subtitle": "Create and organize course categories",
+            "searchPlaceholder": "Search categories...",
+            "addCategory": "Add Category",
+            "table": {
+                "name": "Name",
+                "description": "Description",
+                "courses": "Courses",
+                "actions": "Actions"
+            },
+            "noCategories": "No categories found",
+            "modal": {
+                "name": "Category name",
+                "description": "Description",
+                "save": "Save",
+                "cancel": "Cancel"
+            }
+        },
         "courses": {
             "title": "Course Management",
             "subtitle": "Create and manage your courses",

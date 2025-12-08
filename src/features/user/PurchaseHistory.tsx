@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { orders } from '@/data/mockData';
 import { useTranslation } from 'react-i18next';
-import { Calendar, CreditCard, CheckCircle2, XCircle, Clock, AlertTriangle } from 'lucide-react';
+import { CreditCard, CheckCircle2, XCircle, Clock, AlertTriangle, BookOpen, Download } from 'lucide-react';
 
 export function PurchaseHistory() {
     const { t } = useTranslation();
@@ -24,86 +24,96 @@ export function PurchaseHistory() {
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'completed': return CheckCircle2;
-            case 'pending': return Clock;
-            case 'cancelled': return XCircle;
-            case 'refunded': return AlertTriangle;
-            default: return CheckCircle2;
+            case 'completed': return <CheckCircle2 className="w-4 h-4 text-green-600" />;
+            case 'pending': return <Clock className="w-4 h-4 text-yellow-600" />;
+            case 'cancelled': return <XCircle className="w-4 h-4 text-red-600" />;
+            case 'refunded': return <AlertTriangle className="w-4 h-4 text-gray-600" />;
+            default: return <CheckCircle2 className="w-4 h-4 text-gray-600" />;
         }
     };
 
-    return (
-        <div className="min-h-screen bg-gray-50 py-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <div className="p-6 border-b border-gray-200">
-                        <h1 className="text-2xl font-bold text-gray-900">{t('purchaseHistory.title')}</h1>
-                        <p className="text-gray-600 mt-1">{t('purchaseHistory.subtitle')}</p>
-                    </div>
+    const handleBrowseCourses = () => {
+        navigate('/courses');
+    };
 
+    // Map userOrders to a simplified 'purchases' format for the new UI structure
+    const purchases = userOrders.flatMap(order =>
+        order.courses.map(course => ({
+            id: `${order.id}-${course.id}`, // Unique ID for each course in an order
+            courseTitle: course.title,
+            amount: course.price, // Assuming course.price is the amount for this specific course
+            date: order.orderDate,
+            status: order.status,
+        }))
+    );
+
+    return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="mb-8">
+                <h1 className="text-2xl font-bold text-gray-900">{t('purchaseHistory.title')}</h1>
+                <p className="text-gray-600">{t('purchaseHistory.subtitle')}</p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                {purchases.length > 0 ? (
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead className="bg-gray-50 border-b border-gray-200">
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t('purchaseHistory.course')}</th>
-                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t('purchaseHistory.amount')}</th>
-                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t('purchaseHistory.date')}</th>
-                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t('purchaseHistory.status')}</th>
+                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">{t('purchaseHistory.course')}</th>
+                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">{t('purchaseHistory.amount')}</th>
+                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">{t('purchaseHistory.date')}</th>
+                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">{t('purchaseHistory.status')}</th>
+                                    <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200">
-                                {userOrders.map((order) => {
-                                    const StatusIcon = getStatusIcon(order.status);
-                                    return (
-                                        <tr key={order.id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-6">
-                                                <div className="space-y-2">
-                                                    {order.courses.map((course) => (
-                                                        <div key={course.id} className="font-medium text-gray-900">
-                                                            {course.title}
-                                                        </div>
-                                                    ))}
-                                                    <div className="text-sm text-gray-500">
-                                                        ID: {order.id}
-                                                    </div>
+                                {purchases.map((purchase) => (
+                                    <tr key={purchase.id} className="hover:bg-gray-50 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="p-2 bg-blue-50 rounded-lg">
+                                                    <BookOpen className="w-5 h-5 text-blue-600" />
                                                 </div>
-                                            </td>
-                                            <td className="px-6 py-6 text-gray-900 font-medium">
-                                                ${order.total.toFixed(2)}
-                                            </td>
-                                            <td className="px-6 py-6 text-gray-600">
-                                                <div className="flex items-center gap-2">
-                                                    <Calendar className="w-4 h-4" />
-                                                    {new Date(order.orderDate).toLocaleDateString()}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-6">
-                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(order.status)}`}>
-                                                    <StatusIcon className="w-4 h-4" />
-                                                    {t(`purchaseHistory.status_${order.status}`)}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
+                                                <span className="font-medium text-gray-900">{purchase.courseTitle}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-gray-600">${purchase.amount}</td>
+                                        <td className="px-6 py-4 text-gray-600">{new Date(purchase.date).toLocaleDateString()}</td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-2">
+                                                {getStatusIcon(purchase.status)}
+                                                <span className={`capitalize ${getStatusColor(purchase.status)}`}>
+                                                    {t(`purchaseHistory.status_${purchase.status}`, purchase.status)}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                <Download className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
-
-                    {userOrders.length === 0 && (
-                        <div className="text-center py-12">
-                            <CreditCard className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900">{t('purchaseHistory.noPurchases')}</h3>
-                            <p className="text-gray-500 mt-2">{t('purchaseHistory.noPurchasesDesc')}</p>
-                            <button
-                                onClick={() => navigate('/courses')}
-                                className="mt-6 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                            >
-                                {t('cart.browseCourses')}
-                            </button>
+                ) : (
+                    <div className="text-center py-16 px-4">
+                        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <CreditCard className="w-8 h-8 text-gray-400" />
                         </div>
-                    )}
-                </div>
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">{t('purchaseHistory.noPurchases')}</h3>
+                        <p className="text-gray-500 mb-6">{t('purchaseHistory.noPurchasesDesc')}</p>
+                        <button
+                            onClick={handleBrowseCourses}
+                            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                        >
+                            <BookOpen className="w-4 h-4" />
+                            {t('cart.browseCourses')}
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );
