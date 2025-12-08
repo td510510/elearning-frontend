@@ -11,6 +11,7 @@
         "profile": "Profile",
         "adminPanel": "Admin Panel",
         "learnHub": "StudyClub",
+        "purchaseHistory": "Purchase History",
         "switchToAdmin": "Switch to Admin",
         "switchToUser": "Switch to User",
         "logout": "Logout",
@@ -29,7 +30,9 @@
         "hours": "hours",
         "progress": "Progress",
         "continue": "Continue",
-        "by": "by"
+        "by": "by",
+        "courseManagement": "Course Management",
+        "account": "Account"
     },
     "auth": {
         "welcomeBack": "Welcome Back"
@@ -57,7 +60,19 @@
         "showing": "Showing",
         "noCoursesFound": "No courses found matching your criteria"
     },
-    "levels": {},
+    "levels": {
+        "Beginner": "Beginner",
+        "Intermediate": "Intermediate",
+        "Advanced": "Advanced"
+    },
+    "categories": {
+        "Web Development": "Web Development",
+        "Data Science": "Data Science",
+        "Design": "Design",
+        "Mobile Development": "Mobile Development",
+        "Marketing": "Marketing",
+        "Cloud Computing": "Cloud Computing"
+    },
     "certificates": {
         "myCertificatesTitle": "My Certificates",
         "myCertificatesSubtitle": "Your achievements and completed courses",
@@ -143,6 +158,60 @@
             "viewAllCourses": "View All Courses",
             "hoursAgo": "{{count}} hours ago",
             "dayAgo": "{{count}} day ago"
+        },
+        "orders": {
+            "title": "Order Management",
+            "subtitle": "Track and manage purchases",
+            "searchPlaceholder": "Search orders...",
+            "allStatuses": "All Statuses",
+            "totalOrders": "Total Orders",
+            "revenue": "Revenue",
+            "completed": "Completed",
+            "cancelled": "Cancelled",
+            "refunded": "Refunded",
+            "pending": "Pending",
+            "table": {
+                "order": "Order",
+                "customer": "Customer",
+                "items": "Items",
+                "total": "Total",
+                "status": "Status",
+                "date": "Date",
+                "actions": "Actions"
+            },
+            "noOrders": "No orders found"
+        },
+        "users": {
+            "title": "User Management",
+            "subtitle": "Manage students, instructors, and administrators",
+            "searchPlaceholder": "Search users...",
+            "allRoles": "All Roles",
+            "roles": {
+                "student": "Students",
+                "instructor": "Instructors",
+                "admin": "Admins"
+            },
+            "stats": {
+                "total": "Total Users",
+                "students": "Students",
+                "instructors": "Instructors",
+                "active": "Active"
+            },
+            "table": {
+                "user": "User",
+                "role": "Role",
+                "enrolled": "Enrolled",
+                "completed": "Completed",
+                "hours": "Hours",
+                "status": "Status",
+                "actions": "Actions"
+            },
+            "actions": {
+                "sendEmail": "Send Email",
+                "viewDetails": "View Details",
+                "banUser": "Ban User"
+            },
+            "noUsersFound": "No users found matching your criteria"
         },
         "courses": {
             "title": "Course Management",
@@ -248,5 +317,74 @@
                 "upload": "Upload Video"
             }
         }
+    },
+    "learning": {
+        "contentNotFound": "Course content not found",
+        "lesson": "Lesson",
+        "of": "of",
+        "previous": "Previous",
+        "next": "Next",
+        "markComplete": "Mark as Complete",
+        "courseContent": "Course Content",
+        "completed": "completed",
+        "readingDescription": "This is a reading lesson. In a real application, this would contain the full text content, articles, or documentation for students to read and learn from.",
+        "readingNote": "Students can take their time to read through the material, take notes, and proceed at their own pace.",
+        "quizDescription": "This is a quiz lesson. Test your knowledge with interactive questions.",
+        "sampleAnswer": "Sample Answer Option"
+    },
+    "cart": {
+        "emptyTitle": "Your cart is empty",
+        "emptySubtitle": "Start adding courses to your cart to begin learning!",
+        "browseCourses": "Browse Courses",
+        "title": "Shopping Cart",
+        "coursesInCart": "{{count}} course in cart",
+        "coursesInCart_other": "{{count}} courses in cart",
+        "remove": "Remove",
+        "orderSummary": "Order Summary",
+        "subtotal": "Subtotal",
+        "tax": "Tax (10%)",
+        "total": "Total",
+        "checkout": "Proceed to Checkout",
+        "continueShopping": "Continue Shopping",
+        "guaranteeTitle": "30-Day Money-Back Guarantee",
+        "guaranteeSubtitle": "Full refund if you're not satisfied"
+    },
+    "checkout": {
+        "title": "Checkout",
+        "subtitle": "Complete your purchase",
+        "paymentMethod": "Payment Method",
+        "creditCard": "Credit Card",
+        "paypal": "PayPal",
+        "cardNumber": "Card Number",
+        "cardholderName": "Cardholder Name",
+        "expiryDate": "Expiry Date",
+        "cvv": "CVV",
+        "completePurchase": "Complete Purchase",
+        "redirectPaypal": "You will be redirected to PayPal to complete your purchase",
+        "continuePaypal": "Continue to PayPal",
+        "securePayment": "Your payment information is secure and encrypted",
+        "orderSummary": "Order Summary",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "total": "Total",
+        "successTitle": "Payment Successful!",
+        "successSubtitle": "Thank you for your purchase. Your courses are now available in your dashboard.",
+        "orderDetails": "Order Details",
+        "goToDashboard": "Go to Dashboard",
+        "browseMore": "Browse More Courses"
+    },
+    "purchaseHistory": {
+        "title": "Purchase History",
+        "subtitle": "View your past transactions and receipts",
+        "course": "Course",
+        "amount": "Amount",
+        "date": "Date",
+        "status": "Payment Status",
+        "status_completed": "Completed",
+        "status_pending": "Pending",
+        "status_cancelled": "Cancelled",
+        "status_refunded": "Refunded",
+        "noPurchases": "No purchases found",
+        "noPurchasesDesc": "You haven't purchased any courses yet."
     }
 }

@@ -24,7 +24,7 @@ export function CourseDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
               <div className="mb-4">
-                <span className="bg-white/20 px-3 py-1 rounded-full">{course.category}</span>
+                <span className="bg-white/20 px-3 py-1 rounded-full">{t(`categories.${course.category}`)}</span>
               </div>
               <h1 className="text-white mb-4">{course.title}</h1>
               <p className="text-blue-100 mb-6">{course.description}</p>

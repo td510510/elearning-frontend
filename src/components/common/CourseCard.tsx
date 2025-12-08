@@ -32,7 +32,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
       <div className="p-5">
         <div className="mb-3">
           <span className="text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-            {course.category}
+            {t(`categories.${course.category}`)}
           </span>
         </div>
 

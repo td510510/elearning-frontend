@@ -21,6 +21,7 @@ export function Courses() {
   const translateOption = (option: string) => {
     if (option === 'All') return t('coursesPage.all');
     if (['Beginner', 'Intermediate', 'Advanced'].includes(option)) return t(`levels.${option}`);
+    if (categories.includes(option) && option !== 'All') return t(`categories.${option}`);
     return option;
   };
 
