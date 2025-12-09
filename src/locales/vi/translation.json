@@ -211,6 +211,25 @@
             },
             "noUsersFound": "Không tìm thấy người dùng nào phù hợp"
         },
+        "categories": {
+            "title": "Quản lý danh mục",
+            "subtitle": "Tạo và tổ chức các danh mục khóa học",
+            "searchPlaceholder": "Tìm kiếm danh mục...",
+            "addCategory": "Thêm danh mục",
+            "table": {
+                "name": "Tên danh mục",
+                "description": "Mô tả",
+                "courses": "Số khóa học",
+                "actions": "Hành động"
+            },
+            "noCategories": "Không tìm thấy danh mục nào",
+            "modal": {
+                "name": "Tên danh mục",
+                "description": "Mô tả",
+                "save": "Lưu",
+                "cancel": "Hủy"
+            }
+        },
         "courses": {
             "title": "Quản lý khóa học",
             "subtitle": "Tạo và quản lý các khóa học của bạn",

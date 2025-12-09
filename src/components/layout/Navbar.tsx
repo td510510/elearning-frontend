@@ -52,7 +52,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
   };
 
   const toggleDropdown = (label: string) => {
-    setOpenDropdown(openDropdown === label ? null : label);
+    setOpenDropdown(prev => (prev === label ? null : label));
   };
 
   // ... (items definitions) ...
@@ -89,6 +89,34 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
 
   const navItems = isLoggedIn ? (isAdmin ? adminNavItems : userNavItems) : [];
 
+  const handleToggleMobileMenu = () => setMobileMenuOpen(prev => !prev);
+  const handleCloseMobileMenu = () => setMobileMenuOpen(false);
+
+  const handleMobileExpand = (label: string) => {
+    setMobileExpanded(prev => (prev === label ? null : label));
+  };
+
+  const handleSwitchLanguage = () => {
+    toggleLanguage();
+    setMobileMenuOpen(false);
+  };
+
+  const handleToggleUserMode = () => {
+    if (onToggleUserMode) {
+      onToggleUserMode();
+      setMobileMenuOpen(false);
+    }
+  };
+
+  const handleLogoutMobile = () => {
+    if (onLogout) {
+      onLogout();
+      setMobileMenuOpen(false);
+    }
+  };
+
+  const handleCloseDropdown = () => setOpenDropdown(null);
+
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 relative z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -124,7 +152,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                             <NavLink
                               key={child.to}
                               to={child.to!}
-                              onClick={() => setOpenDropdown(null)}
+                              onClick={handleCloseDropdown}
                               className={({ isActive }) =>
                                 `flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-blue-600 whitespace-nowrap ${isActive ? 'bg-blue-50 text-blue-600' : ''}`
                               }
@@ -212,7 +240,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             )}
 
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={handleToggleMobileMenu}
               className="md:hidden p-2 rounded-lg hover:bg-gray-100"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -232,7 +260,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                 return (
                   <div key={index}>
                     <button
-                      onClick={() => setMobileExpanded(isExpanded ? null : item.label)}
+                      onClick={() => handleMobileExpand(item.label)}
                       className="w-full flex items-center justify-between px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
                     >
                       <div className="flex items-center gap-2">
@@ -247,7 +275,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                           <NavLink
                             key={child.to}
                             to={child.to!}
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={handleCloseMobileMenu}
                             className={({ isActive }) =>
                               `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
                             }
@@ -267,7 +295,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                   key={item.to}
                   to={item.to!}
                   end={item.to === '/admin/dashboard' || item.to === '/dashboard'}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={handleCloseMobileMenu}
                   className={({ isActive }) =>
                     `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
                   }
@@ -278,10 +306,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
               );
             })}
             <button
-              onClick={() => {
-                toggleLanguage();
-                setMobileMenuOpen(false);
-              }}
+              onClick={handleSwitchLanguage}
               className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
             >
               <Globe className="w-5 h-5" />
@@ -289,10 +314,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             </button>
             {isLoggedIn && onToggleUserMode && (
               <button
-                onClick={() => {
-                  onToggleUserMode();
-                  setMobileMenuOpen(false);
-                }}
+                onClick={handleToggleUserMode}
                 className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
               >
                 <Settings className="w-5 h-5" />
@@ -301,10 +323,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             )}
             {isLoggedIn && onLogout && (
               <button
-                onClick={() => {
-                  onLogout();
-                  setMobileMenuOpen(false);
-                }}
+                onClick={handleLogoutMobile}
                 className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
               >
                 <LogOut className="w-5 h-5" />
@@ -314,7 +333,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {!isLoggedIn && (
               <Link
                 to="/login"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={handleCloseMobileMenu}
                 className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
               >
                 <User className="w-5 h-5" />
