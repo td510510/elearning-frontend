@@ -12,7 +12,7 @@ export function VerificationPage() {
     const [certificate, setCertificate] = useState<Certificate | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const { t } = useTranslation();
-    const { isLoggedIn, isAdmin, toggleAdmin, logout } = useAuthStore();
+    const { isLoggedIn, isAdmin, logout } = useAuthStore();
 
     useEffect(() => {
         // Simulate API call to verify certificate
@@ -37,7 +37,7 @@ export function VerificationPage() {
     if (isLoading) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onToggleUserMode={toggleAdmin} onLogout={logout} />
+                <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={logout} />
                 <div className="flex items-center justify-center p-4 h-[calc(100vh-64px)]">
                     <div className="animate-pulse flex flex-col items-center">
                         <div className="w-16 h-16 bg-gray-200 rounded-full mb-4"></div>
@@ -52,7 +52,7 @@ export function VerificationPage() {
     if (!certificate) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onToggleUserMode={toggleAdmin} onLogout={logout} />
+                <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={logout} />
                 <div className="flex items-center justify-center p-4 h-[calc(100vh-64px)]">
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center max-w-md w-full">
                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -71,7 +71,7 @@ export function VerificationPage() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onToggleUserMode={toggleAdmin} onLogout={logout} />
+            <Navbar isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={logout} />
             <div className="py-12 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto">
                     {/* Verification Badge */}
