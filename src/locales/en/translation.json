@@ -35,7 +35,22 @@
         "account": "Account"
     },
     "auth": {
-        "welcomeBack": "Welcome Back"
+        "welcomeBack": "Welcome Back",
+        "createAccount": "Create Account",
+        "startJourney": "Start your learning journey today",
+        "fullName": "Full Name",
+        "fullNamePlaceholder": "John Doe",
+        "emailPlaceholder": "your.email@example.com",
+        "passwordPlaceholder": "Create a strong password",
+        "confirmPassword": "Confirm Password",
+        "confirmPasswordPlaceholder": "Confirm your password",
+        "agreeToTerms": "I agree to the",
+        "termsOfService": "Terms of Service",
+        "and": "and",
+        "privacyPolicy": "Privacy Policy",
+        "alreadyHaveAccount": "Already have an account?",
+        "passwordsNotMatch": "Passwords do not match!",
+        "registrationSuccess": "Registration successful! Please log in."
     },
     "dashboard": {
         "welcomeUser": "Welcome back, {{name}}!",

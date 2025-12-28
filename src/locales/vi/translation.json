@@ -35,7 +35,22 @@
         "account": "Tài khoản"
     },
     "auth": {
-        "welcomeBack": "Chào mừng trở lại"
+        "welcomeBack": "Chào mừng trở lại",
+        "createAccount": "Tạo tài khoản",
+        "startJourney": "Bắt đầu hành trình học tập của bạn ngay hôm nay",
+        "fullName": "Họ và tên",
+        "fullNamePlaceholder": "Nguyễn Văn A",
+        "emailPlaceholder": "email@example.com",
+        "passwordPlaceholder": "Tạo mật khẩu mạnh",
+        "confirmPassword": "Xác nhận mật khẩu",
+        "confirmPasswordPlaceholder": "Xác nhận mật khẩu của bạn",
+        "agreeToTerms": "Tôi đồng ý với",
+        "termsOfService": "Điều khoản dịch vụ",
+        "and": "và",
+        "privacyPolicy": "Chính sách bảo mật",
+        "alreadyHaveAccount": "Đã có tài khoản?",
+        "passwordsNotMatch": "Mật khẩu không khớp!",
+        "registrationSuccess": "Đăng ký thành công! Vui lòng đăng nhập."
     },
     "dashboard": {
         "welcomeUser": "Xin chào, {{name}}!",

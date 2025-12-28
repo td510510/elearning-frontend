@@ -1,4 +1,4 @@
-import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut, Globe, CreditCard, ChevronDown } from 'lucide-react';
+import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, ShoppingCart, Award, LogOut, Globe, CreditCard, ChevronDown, type LucideIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ interface NavbarProps {
 interface NavItem {
   to?: string;
   label: string;
-  icon: any;
+  icon: LucideIcon;
   children?: NavItem[];
 }
 
@@ -42,10 +42,6 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
     };
   }, []);
 
-  useEffect(() => {
-    setOpenDropdown(null);
-  }, [location.pathname]);
-
   const toggleLanguage = () => {
     const newLang = i18n.language === 'en' ? 'vi' : 'en';
     i18n.changeLanguage(newLang);
@@ -58,7 +54,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
   // ... (items definitions) ...
 
   const userNavItems: NavItem[] = [
-    { to: '/dashboard', label: t('common.dashboard'), icon: LayoutDashboard },
+    { to: '/home', label: t('common.dashboard'), icon: LayoutDashboard },
     { to: '/courses', label: t('common.courses'), icon: BookOpen },
     {
       label: t('common.account'),
@@ -207,16 +203,6 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                   </span>
                 )}
               </Link>
-            )}
-
-            {isLoggedIn && onToggleUserMode && (
-              <button
-                onClick={onToggleUserMode}
-                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors whitespace-nowrap"
-              >
-                <Settings className="w-4 h-4" />
-                <span>{isAdmin ? t('common.switchToUser') : t('common.switchToAdmin')}</span>
-              </button>
             )}
 
             {isLoggedIn && onLogout && (
