@@ -2,10 +2,24 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Mail, Lock, Eye, EyeOff, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { authApi } from '@/services';
 
 interface LoginProps {
-  onLogin: (asAdmin?: boolean) => void;
+  onLogin: ({
+    token,
+    asAdmin,
+    user,
+  }: {
+    token?: string | null;
+    asAdmin?: boolean;
+    user?: Record<string, string | null | number> | null;
+  }) => void;
 }
+
+const ROLES = {
+  ADMIN: 'ADMIN',
+  USER: 'USER',
+};
 
 export function Login({ onLogin }: LoginProps) {
   const [email, setEmail] = useState('');
@@ -20,11 +34,18 @@ export function Login({ onLogin }: LoginProps) {
     i18n.changeLanguage(newLang);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const isAdmin = email === 'admin@example.com';
-    onLogin(isAdmin);
-    navigate(isAdmin ? '/admin' : '/dashboard', { replace: true });
+    try {
+      const res = await authApi.login({ email, password }) as { user?: { role?: string; email?: string }; token?: string };
+
+      // Check user role from response
+      const isAdmin = res?.user?.role === ROLES.ADMIN;
+      onLogin({ asAdmin: isAdmin, user: res?.user, token: res?.token });
+      navigate(isAdmin ? '/admin/dashboard' : '/home', { replace: true });
+    } catch {
+      alert(t('login failed'));
+    }
   };
 
   return (
@@ -113,12 +134,6 @@ export function Login({ onLogin }: LoginProps) {
                 {t('common.signUp')}
               </button>
             </p>
-          </div>
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <p className="text-gray-700 mb-2">{t('common.demoCredentials')}:</p>
-            <p className="text-gray-600">{t('common.user')}: user@example.com</p>
-            <p className="text-gray-600">{t('common.admin')}: admin@example.com</p>
-            <p className="text-gray-600">{t('common.any')}</p>
           </div>
         </div>
       </div>

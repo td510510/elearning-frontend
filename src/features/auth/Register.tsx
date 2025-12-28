@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { authApi } from '@/services';
+import { useTranslation } from 'react-i18next';
 
-interface RegisterProps {
-  onLogin: () => void;
-}
 
-export function Register({ onLogin }: RegisterProps) {
-  const [step, setStep] = useState<'form' | 'otp'>('form');
+export function Register() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,7 +15,6 @@ export function Register({ onLogin }: RegisterProps) {
     confirmPassword: '',
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,84 +24,25 @@ export function Register({ onLogin }: RegisterProps) {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match!');
-      return;
-    }
-    setStep('otp');
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) return;
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      nextInput?.focus();
-    }
-  };
-
-  const handleVerifyOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (otp.every(digit => digit !== '')) {
-      onLogin();
-      navigate('/dashboard', { replace: true });
+  const handleSubmit = async (e: React.FormEvent) => {
+    try {
+      e.preventDefault();
+      if (formData.password !== formData.confirmPassword) {
+        alert(t('auth.passwordsNotMatch'));
+        return;
+      }
+      await authApi.register({
+        email: formData.email,
+        password: formData.password,
+        confirmPassword: formData.confirmPassword,
+        fullName: formData.name,
+      });
+      alert(t('auth.registrationSuccess'));
+      navigate('/login');
+    } catch (error) {
+      alert(error);
     }
   };
-
-  if (step === 'otp') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="max-w-md w-full">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-600 rounded-full mb-4">
-              <Mail className="w-10 h-10 text-white" />
-            </div>
-            <h1 className="text-gray-900 mb-2">Verify Your Email</h1>
-            <p className="text-gray-600">
-              We've sent a 6-digit code to<br />
-              <span className="text-gray-900">{formData.email}</span>
-            </p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-xl p-8">
-            <form onSubmit={handleVerifyOtp}>
-              <div className="flex gap-2 justify-center mb-6">
-                {otp.map((digit, index) => (
-                  <input
-                    key={index}
-                    id={`otp-${index}`}
-                    type="text"
-                    maxLength={1}
-                    value={digit}
-                    onChange={(e) => handleOtpChange(index, e.target.value)}
-                    className="w-12 h-12 text-center border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    required
-                  />
-                ))}
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mb-4"
-              >
-                Verify & Continue
-              </button>
-              <div className="text-center">
-                <p className="text-gray-600">
-                  Didn't receive the code?{' '}
-                  <button type="button" className="text-blue-600 hover:text-blue-700">
-                    Resend
-                  </button>
-                </p>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
@@ -112,13 +51,13 @@ export function Register({ onLogin }: RegisterProps) {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4">
             <GraduationCap className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-gray-900 mb-2">Create Account</h1>
-          <p className="text-gray-600">Start your learning journey today</p>
+          <h1 className="text-gray-900 mb-2">{t('auth.createAccount')}</h1>
+          <p className="text-gray-600">{t('auth.startJourney')}</p>
         </div>
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-gray-700 mb-2">Full Name</label>
+              <label className="block text-gray-700 mb-2">{t('auth.fullName')}</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
@@ -126,14 +65,14 @@ export function Register({ onLogin }: RegisterProps) {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="John Doe"
+                  placeholder={t('auth.fullNamePlaceholder')}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
               </div>
             </div>
             <div>
-              <label className="block text-gray-700 mb-2">Email Address</label>
+              <label className="block text-gray-700 mb-2">{t('common.email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
@@ -141,14 +80,14 @@ export function Register({ onLogin }: RegisterProps) {
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  placeholder="your.email@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
               </div>
             </div>
             <div>
-              <label className="block text-gray-700 mb-2">Password</label>
+              <label className="block text-gray-700 mb-2">{t('common.password')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
@@ -156,7 +95,7 @@ export function Register({ onLogin }: RegisterProps) {
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  placeholder="Create a strong password"
+                  placeholder={t('auth.passwordPlaceholder')}
                   className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
@@ -170,7 +109,7 @@ export function Register({ onLogin }: RegisterProps) {
               </div>
             </div>
             <div>
-              <label className="block text-gray-700 mb-2">Confirm Password</label>
+              <label className="block text-gray-700 mb-2">{t('auth.confirmPassword')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
@@ -178,7 +117,7 @@ export function Register({ onLogin }: RegisterProps) {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
-                  placeholder="Confirm your password"
+                  placeholder={t('auth.confirmPasswordPlaceholder')}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
@@ -193,13 +132,13 @@ export function Register({ onLogin }: RegisterProps) {
                 required
               />
               <span className="text-gray-700">
-                I agree to the{' '}
+                {t('auth.agreeToTerms')}{' '}
                 <a href="#" className="text-blue-600 hover:text-blue-700">
-                  Terms of Service
+                  {t('auth.termsOfService')}
                 </a>{' '}
-                and{' '}
+                {t('auth.and')}{' '}
                 <a href="#" className="text-blue-600 hover:text-blue-700">
-                  Privacy Policy
+                  {t('auth.privacyPolicy')}
                 </a>
               </span>
             </label>
@@ -207,17 +146,17 @@ export function Register({ onLogin }: RegisterProps) {
               type="submit"
               className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Create Account
+              {t('auth.createAccount')}
             </button>
           </form>
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              Already have an account?{' '}
+              {t('auth.alreadyHaveAccount')}{' '}
               <button
                 onClick={() => navigate('/login')}
                 className="text-blue-600 hover:text-blue-700"
               >
-                Sign in
+                {t('common.signIn')}
               </button>
             </p>
           </div>

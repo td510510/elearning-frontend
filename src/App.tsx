@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/store/authStore';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { useAuthStore, type User } from '@/store/authStore';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from '@/features/auth/Login';
 import { Register } from '@/features/auth/Register';
 import { UserDashboard } from '@/features/user/UserDashboard';
@@ -25,19 +25,17 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 // Layouts are now in components/layout
 
 export default function App() {
-  const { isLoggedIn, isAdmin, login, logout, toggleAdmin } = useAuthStore();
-  const navigate = useNavigate();
+  const { isLoggedIn, isAdmin, login, logout } = useAuthStore();
 
-  const handleLogin = (asAdmin: boolean = false) => login(asAdmin);
+  const handleLogin = ({ token, asAdmin, user }: { token?: string | null; asAdmin?: boolean; user?: Record<string, string | number | null> | null }) => login({ token, asAdmin, user: user as User | undefined });
   const handleLogout = () => logout();
 
-  const toggleUserMode = () => {
-    if (isAdmin) {
-      navigate('/dashboard');
+  const handleNavigate = (isLoggedIn: boolean, isAdmin: boolean) => {
+    if (isLoggedIn) {
+      return isAdmin ? '/admin/dashboard' : '/home';
     } else {
-      navigate('/admin/dashboard');
+      return '/login';
     }
-    toggleAdmin();
   };
 
   return (
@@ -45,16 +43,20 @@ export default function App() {
       {/* Root redirect based on auth */}
       <Route
         path="/"
-        element={<Navigate to={isLoggedIn ? '/dashboard' : '/login'} replace />}
+        element={<Navigate to={handleNavigate(isLoggedIn, isAdmin)} replace />}
       />
 
       {/* Auth routes */}
-      <Route path="/login" element={<Login onLogin={handleLogin} />} />
-      <Route path="/register" element={<Register onLogin={() => handleLogin(false)} />} />
+      <Route path="/login" element={
+        isLoggedIn ? <Navigate to={handleNavigate(isLoggedIn, isAdmin)} replace /> : <Login onLogin={handleLogin} />
+      } />
+      <Route path="/register" element={
+        isLoggedIn ? <Navigate to={handleNavigate(isLoggedIn, isAdmin)} replace /> : <Register />
+      } />
 
       {/* User protected routes */}
-      <Route element={<ProtectedLayout isLoggedIn={isLoggedIn} isAdmin={isAdmin} toggleUserMode={toggleUserMode} handleLogout={handleLogout} />}>
-        <Route path="/dashboard" element={<UserDashboard />} />
+      <Route element={<ProtectedLayout isLoggedIn={isLoggedIn} isAdmin={isAdmin} handleLogout={handleLogout} />}>
+        <Route path="/home" element={<UserDashboard />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:courseId" element={<CourseDetail />} />
         <Route path="/learning/:courseId" element={<Learning />} />
@@ -69,7 +71,7 @@ export default function App() {
       <Route path="/verify/:certificateId" element={<VerificationPage />} />
 
       {/* Admin protected routes */}
-      <Route path="/admin" element={<AdminLayout isLoggedIn={isLoggedIn} isAdmin={isAdmin} toggleUserMode={toggleUserMode} handleLogout={handleLogout} />}>
+      <Route path="/admin" element={<AdminLayout isLoggedIn={isLoggedIn} isAdmin={isAdmin} handleLogout={handleLogout} />}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="courses" element={<CourseManagement />} />
@@ -81,7 +83,7 @@ export default function App() {
       </Route>
 
       {/* Fallback */}
-      <Route path="*" element={<Navigate to={isLoggedIn ? '/dashboard' : '/login'} replace />} />
+      <Route path="*" element={<Navigate to={handleNavigate(isLoggedIn, isAdmin)} replace />} />
     </Routes>
   );
 }
