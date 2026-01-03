@@ -1,21 +1,68 @@
 import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { courses, lessons } from '@/data/mockData';
 import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
+import { courseApi } from '@/services/course.api';
+import type { Course } from '@/types';
 
 export function CourseDetail() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
-  const course = courses.find((c) => c.id === courseId);
-  const courseLessons = lessons.filter((l) => l.courseId === courseId);
 
-  if (!course) {
-    return <div className="text-center py-12">{t('courseDetail.courseNotFound')}</div>;
+  const [course, setCourse] = useState<Course | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchCourseDetail = async () => {
+      if (!courseId) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Fetch course details
+        const courseResponse = await courseApi.getCourseById(courseId);
+        setCourse(courseResponse.data);
+      } catch (err: any) {
+        console.error('Error fetching course details:', err);
+        setError(err.response?.data?.message || t('courseDetail.errorLoading'));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourseDetail();
+  }, [courseId, t]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">{t('common.loading')}</p>
+        </div>
+      </div>
+    );
   }
 
-  const completedLessons = courseLessons.filter((l) => l.completed).length;
-  const sampleLessons = courseLessons.filter((l) => l.isSample);
+  if (error || !course) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 mb-4">{error || t('courseDetail.courseNotFound')}</p>
+        <button
+          onClick={() => navigate('/courses')}
+          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        >
+          {t('common.backToCourses')}
+        </button>
+      </div>
+    );
+  }
+
+  const completedLessons = course.lessons.filter((l) => l.completed).length;
+  const sampleLessons = course.lessons.filter((l) => l.isSample);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -24,7 +71,7 @@ export function CourseDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
               <div className="mb-4">
-                <span className="bg-white/20 px-3 py-1 rounded-full">{t(`categories.${course.category}`)}</span>
+                <span className="bg-white/20 px-3 py-1 rounded-full">{course.category.name}</span>
               </div>
               <h1 className="text-white mb-4">{course.title}</h1>
               <p className="text-blue-100 mb-6">{course.description}</p>
@@ -35,7 +82,8 @@ export function CourseDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Users className="w-5 h-5" />
-                  <span>{course.enrolled.toLocaleString()} {t('courseDetail.students')}</span>
+                  {/* <span>{course.enrolled.toLocaleString()} {t('courseDetail.students')}</span> */}
+                  <span>10 {t('courseDetail.students')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5" />
@@ -43,7 +91,7 @@ export function CourseDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
-                  <span>{course.lessons} {t('courseDetail.lessons')}</span>
+                  <span>{course.lessons?.length || 0} {t('courseDetail.lessons')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-4">
@@ -51,7 +99,7 @@ export function CourseDetail() {
                   <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
                 ) : (
                   <>
-                    <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.enrollNow')} - ${course.price}</button>
+                    <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.enrollNow')} - {Math.round(course.price || 0)} VND</button>
                     {course.hasSample && sampleLessons.length > 0 && (
                       <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors">{t('courseDetail.trySample')}</button>
                     )}
@@ -93,8 +141,8 @@ export function CourseDetail() {
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
               <h2 className="text-gray-900 mb-4">{t('courseDetail.courseContent')}</h2>
               <div className="space-y-2">
-                {courseLessons.map((lesson) => {
-                  const Icon = lesson.type === 'video' ? Play : lesson.type === 'reading' ? FileText : CheckCircle2;
+                {course.lessons.map((lesson) => {
+                  const Icon = CheckCircle2;
                   return (
                     <div key={lesson.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                       <div className="flex items-center gap-3">
@@ -120,10 +168,10 @@ export function CourseDetail() {
                 <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full" />
                 <div>
                   <p className="text-gray-900">{course.instructor}</p>
-                  <p className="text-gray-600">{course.instructorTitle}</p>
+                  {/* <p className="text-gray-600">{course.instructorTitle}</p> */}
                 </div>
               </div>
-              <p className="text-gray-600">{course.instructorBio}</p>
+              {/* <p className="text-gray-600">{course.instructorBio}</p> */}
             </div>
             {course.isEnrolled && course.progress !== undefined && (
               <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
@@ -139,7 +187,7 @@ export function CourseDetail() {
                 </div>
                 <div className="flex items-center justify-between py-3 border-t border-gray-100">
                   <span className="text-gray-600">{t('courseDetail.lessonsCompleted')}</span>
-                  <span className="text-gray-900">{completedLessons}/{courseLessons.length}</span>
+                  {/* <span className="text-gray-900">{completedLessons}/{course.lessons.length}</span> */}
                 </div>
               </div>
             )}

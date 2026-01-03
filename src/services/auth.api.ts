@@ -2,7 +2,9 @@ import { api, setAccessToken, clearTokens } from './api';
 
 interface LoginResponse {
   token: string;
-  [key: string]: string;
+  data: { [key: string]: string | number | null };
+  message?: string;
+  [key: string]: string | number | null | { [key: string]: string | number | null } | undefined;
 }
 
 // Auth API endpoints
@@ -12,12 +14,12 @@ export const authApi = {
    * Stores access token for subsequent authenticated requests
    * @param credentials - Email and password
    */
-  login: async (credentials: { email: string; password: string }): Promise<LoginResponse> => {
+  login: async (credentials: { email: string; password: string }): Promise<LoginResponse & { data: { [key: string]: string | null | number }; message?: string }> => {
     const response = await api.post<LoginResponse>('/auth/login', credentials);
 
     // Extract token from response and store it
-    if (response?.token) {
-      setAccessToken(response.token);
+    if (response?.data?.token) {
+      setAccessToken(response.data.token);
     }
 
     return response;

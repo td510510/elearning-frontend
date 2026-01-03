@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Search, CheckCircle2, XCircle, Eye } from 'lucide-react';
 import { orders } from '@/data/mockData';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/formatDate';
 
 export function OrderManagement() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,7 +67,7 @@ export function OrderManagement() {
                       {t(`admin.orders.${order.status}`)}
                     </span>
                   </td>
-                  <td className="px-6 py-4"><span className="text-gray-700">{order.orderDate}</span></td>
+                  <td className="px-6 py-4"><span className="text-gray-700">{formatDate(order.orderDate)}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>

@@ -32,7 +32,9 @@
         "continue": "Học tiếp",
         "by": "bởi",
         "courseManagement": "Quản lý khóa học",
-        "account": "Tài khoản"
+        "account": "Tài khoản",
+        "backToCourses": "Quay lại Khóa học",
+        "level": "Trình độ"
     },
     "auth": {
         "welcomeBack": "Chào mừng trở lại",
@@ -76,9 +78,9 @@
         "noCoursesFound": "Không tìm thấy khóa học nào phù hợp"
     },
     "levels": {
-        "Beginner": "Cơ bản",
-        "Intermediate": "Trung cấp",
-        "Advanced": "Nâng cao"
+        "beginner": "Cơ bản",
+        "intermediate": "Trung cấp",
+        "advanced": "Nâng cao"
     },
     "categories": {
         "Web Development": "Lập trình Web",
@@ -155,7 +157,11 @@
         "viewCertificate": "Xem chứng chỉ",
         "webDevelopment": "Lập trình Web",
         "uiUxDesign": "Thiết kế UI/UX",
-        "completedDate": "Hoàn thành {{date}}"
+        "completedDate": "Hoàn thành {{date}}",
+        "continueLearning": "Tiếp tục học",
+        "cartItems": "Khóa học trong giỏ hàng",
+        "purchasedCourses": "Khóa học đã mua",
+        "purchased": "Đã mua"
     },
     "admin": {
         "dashboard": {
@@ -272,6 +278,9 @@
                 "enterDuration": "vd: 40 giờ",
                 "cancel": "Hủy",
                 "create": "Tạo khóa học"
+            },
+            "status": {
+                "active": "Hoạt động"
             }
         },
         "lectures": {
