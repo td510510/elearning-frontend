@@ -19,7 +19,7 @@ export const authApi = {
 
     // Extract token from response and store it
     if (response?.data?.token) {
-      setAccessToken(response.data.token);
+      setAccessToken(String(response.data.token));
     }
 
     return response;

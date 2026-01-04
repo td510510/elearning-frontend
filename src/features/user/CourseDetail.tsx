@@ -23,7 +23,7 @@ export function CourseDetail() {
         setError(null);
 
         // Fetch course details
-        const courseResponse = await courseApi.getCourseById(courseId);
+        const courseResponse = await courseApi.getCourseById(courseId) as { data: Course };
         setCourse(courseResponse.data);
       } catch (err: any) {
         console.error('Error fetching course details:', err);
@@ -61,8 +61,8 @@ export function CourseDetail() {
     );
   }
 
-  const completedLessons = course.lessons.filter((l) => l.completed).length;
-  const sampleLessons = course.lessons.filter((l) => l.isSample);
+  // const completedLessons = course.lessons.filter((l) => l.completed).length;
+  const sampleLessons = Array.isArray(course.lessons) ? course.lessons.filter((l) => l.isSample) : [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -91,7 +91,7 @@ export function CourseDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
-                  <span>{course.lessons?.length || 0} {t('courseDetail.lessons')}</span>
+                  <span>{Array.isArray(course.lessons) ? course.lessons.length : course.lessons || 0} {t('courseDetail.lessons')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-4">
@@ -141,7 +141,7 @@ export function CourseDetail() {
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
               <h2 className="text-gray-900 mb-4">{t('courseDetail.courseContent')}</h2>
               <div className="space-y-2">
-                {course.lessons.map((lesson) => {
+                {Array.isArray(course.lessons) && course.lessons.map((lesson) => {
                   const Icon = CheckCircle2;
                   return (
                     <div key={lesson.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
@@ -173,16 +173,16 @@ export function CourseDetail() {
               </div>
               {/* <p className="text-gray-600">{course.instructorBio}</p> */}
             </div>
-            {course.isEnrolled && course.progress !== undefined && (
+            {course.isEnrolled && course.completed_percentage !== undefined && (
               <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
                 <h3 className="text-gray-900 mb-4">{t('courseDetail.yourProgress')}</h3>
                 <div className="mb-4">
                   <div className="flex justify-between mb-2">
                     <span className="text-gray-600">{t('courseDetail.overallProgress')}</span>
-                    <span className="text-gray-900">{course.progress}%</span>
+                    <span className="text-gray-900">{String(course.completed_percentage)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
-                    <div className="bg-blue-600 h-3 rounded-full transition-all" style={{ width: `${course.progress}%` }} />
+                    <div className="bg-blue-600 h-3 rounded-full transition-all" style={{ width: `${course.completed_percentage}%` }} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between py-3 border-t border-gray-100">

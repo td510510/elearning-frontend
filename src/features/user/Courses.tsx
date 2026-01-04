@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 import { CourseCard } from '@/components/common/CourseCard';
 import { useTranslation } from 'react-i18next';
 import { courseApi } from '@/services/course.api';
+import { find } from 'lodash';
 import type { Course } from '@/types';
 
 export function Courses() {
@@ -29,7 +30,14 @@ export function Courses() {
           search: searchQuery || undefined,
           category: selectedCategory !== 'All' ? selectedCategory : undefined,
         });
-        setCourses(response.data || []);
+        const allCoursesResponse = response.data;
+        const enrolledResponse = await courseApi.getEnrolledCourses() as { data: Course[] };
+        const enrolled = enrolledResponse.data || [];
+        const combinedCourses = allCoursesResponse.map(item => ({
+          ...item,
+          ...find(enrolled, { course_id: item.id })
+        }));
+        setCourses(combinedCourses);
       } catch (err: any) {
         console.error('Failed to fetch courses:', err);
         setError(err.response?.data?.message || 'Failed to load courses');
@@ -133,7 +141,7 @@ export function Courses() {
               <CourseCard
                 key={course.id}
                 course={course}
-                showProgress={course.isEnrolled}
+                showProgress
                 onClick={() => navigate(`/courses/${course.id}`)}
               />
             ))}

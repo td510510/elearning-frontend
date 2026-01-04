@@ -58,7 +58,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           <div className="mb-4">
             <div className="flex justify-between mb-2">
               <span className="text-gray-600">{t('common.progress')}</span>
-              <span className="text-gray-900">{course?.completed_percentage}%</span>
+              <span className="text-gray-900">{String(course?.completed_percentage)}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
@@ -71,7 +71,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
           <p className="text-gray-600">{t('common.by')} {course.instructor}</p>
-          {course.isEnrolle ? (
+          {course.is_activated ? (
             <button
               onClick={(e) => {
                 e.stopPropagation();

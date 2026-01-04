@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import type { Course } from '@/data/mockData';
+// import type { Course } from '@/data/mockData';
 import { courses } from '@/data/mockData';
+import type { Course } from '@/types';
 
 interface CartState { // define cấu trúc của trạng thái giỏ hàng của user
     items: Course[]; // item là mảng

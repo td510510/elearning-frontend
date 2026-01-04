@@ -33,9 +33,9 @@ export interface Course extends CourseData {
   rating: number;
   price: number;
   learnPoints: string[];
-  isEnrolled?: boolean;
-  hasSample?: boolean;
-  progress?: number;
+  // isEnrolled?: boolean;
+  // hasSample?: boolean;
+  // progress?: number;
 }
 
 export interface Lesson {

@@ -1,4 +1,4 @@
-import { Mail, Calendar, Award, BookOpen, Clock, Edit } from 'lucide-react';
+import { Mail, Calendar, Award, BookOpen, Edit } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';

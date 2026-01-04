@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Award, TrendingUp, ArrowRight } from 'lucide-react';
+import { BookOpen, Award, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { CourseCard } from '@/components/common/CourseCard';
@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { userApi, courseApi } from '@/services';
 import type { UserProfile, Course } from '@/types';
 
-interface Certificate {
-  id: string;
-  courseName: string;
-  issueDate: string;
-  certificateUrl?: string;
-}
+// interface Certificate {
+//   id: string;
+//   courseName: string;
+//   issueDate: string;
+//   certificateUrl?: string;
+// }
 
 export function UserDashboard() {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function UserDashboard() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
   const [recommendedCourses, setRecommendedCourses] = useState<Course[]>([]);
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  // const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,7 +49,7 @@ export function UserDashboard() {
         // Fetch certificates
         // const certificatesResponse = await userApi.getCertificates() as { data: Certificate[] };
         // setCertificates(certificatesResponse.data || []);
-        setCertificates([]);
+        // setCertificates([]);
       } catch (err) {
         console.error('Error fetching dashboard data:', err);
         const errorMessage = err instanceof Error ? err.message : 'Failed to load dashboard';
@@ -89,13 +89,13 @@ export function UserDashboard() {
     const percentage = typeof c.completed_percentage === 'number' ? c.completed_percentage : 0;
     return percentage === 100;
   }).length;
-  const certificatesEarned = certificates.length;
+  // const certificatesEarned = certificates.length;
 
   // Calculate total learning hours from courses
-  const totalLearningHours = enrolledCourses.reduce((sum, course) => {
-    const duration = typeof course.duration === 'number' ? course.duration : 0;
-    return sum + duration;
-  }, 0);
+  // const totalLearningHours = enrolledCourses.reduce((sum, course) => {
+  //   const duration = typeof course.duration === 'number' ? course.duration : 0;
+  //   return sum + duration;
+  // }, 0);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -116,7 +116,7 @@ export function UserDashboard() {
           <p className="text-gray-600 mb-1">{t('dashboard.enrolledCourses')}</p>
           <p className="text-gray-900">{enrolledCourses.length}</p>
         </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+        {/* <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
               <Clock className="w-6 h-6 text-purple-600" />
@@ -124,7 +124,7 @@ export function UserDashboard() {
           </div>
           <p className="text-gray-600 mb-1">{t('dashboard.learningHours')}</p>
           <p className="text-gray-900">{totalLearningHours}h</p>
-        </div>
+        </div> */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -141,7 +141,7 @@ export function UserDashboard() {
             </div>
           </div>
           <p className="text-gray-600 mb-1">{t('dashboard.certificates')}</p>
-          <p className="text-gray-900">{certificatesEarned}</p>
+          <p className="text-gray-900">{coursesCompleted}</p>
         </div>
       </div>
       {continueLearning.length > 0 && (
