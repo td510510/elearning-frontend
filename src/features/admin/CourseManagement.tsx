@@ -10,7 +10,7 @@ export function CourseManagement() {
 
   const filteredCourses = courses.filter(course =>
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    course.category.toLowerCase().includes(searchQuery.toLowerCase())
+    course.category.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -57,7 +57,7 @@ export function CourseManagement() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4"><span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full">{course.category}</span></td>
+                  <td className="px-6 py-4"><span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full">{course.category.name}</span></td>
                   <td className="px-6 py-4"><span className="text-gray-700">{course.level}</span></td>
                   <td className="px-6 py-4"><span className="text-gray-700">{course.enrolled.toLocaleString()}</span></td>
                   <td className="px-6 py-4"><div className="flex items-center gap-1"><span className="text-gray-900">{course.rating}</span><span className="text-yellow-500">★</span></div></td>

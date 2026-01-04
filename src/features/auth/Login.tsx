@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Mail, Lock, Eye, EyeOff, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '@/services';
+import type { LoginResponse, AuthUser } from '@/types';
 
 interface LoginProps {
   onLogin: ({
@@ -12,7 +13,7 @@ interface LoginProps {
   }: {
     token?: string | null;
     asAdmin?: boolean;
-    user?: Record<string, string | null | number> | null;
+    user?: AuthUser | null;
   }) => void;
 }
 
@@ -37,11 +38,11 @@ export function Login({ onLogin }: LoginProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await authApi.login({ email, password }) as { user?: { role?: string; email?: string }; token?: string };
+      const res = await authApi.login({ email, password }) as LoginResponse;
 
       // Check user role from response
-      const isAdmin = res?.user?.role === ROLES.ADMIN;
-      onLogin({ asAdmin: isAdmin, user: res?.user, token: res?.token });
+      const isAdmin = res?.data?.user?.role === ROLES.ADMIN;
+      onLogin({ asAdmin: isAdmin, user: res?.data?.user || null, token: res?.data?.token });
       navigate(isAdmin ? '/admin/dashboard' : '/home', { replace: true });
     } catch {
       alert(t('login failed'));

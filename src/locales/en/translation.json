@@ -32,7 +32,9 @@
         "continue": "Continue",
         "by": "by",
         "courseManagement": "Course Management",
-        "account": "Account"
+        "account": "Account",
+        "backToCourses": "Back to Courses",
+        "level": "Level"
     },
     "auth": {
         "welcomeBack": "Welcome Back",
@@ -76,9 +78,9 @@
         "noCoursesFound": "No courses found matching your criteria"
     },
     "levels": {
-        "Beginner": "Beginner",
-        "Intermediate": "Intermediate",
-        "Advanced": "Advanced"
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
     },
     "categories": {
         "Web Development": "Web Development",
@@ -157,7 +159,11 @@
         "viewCertificate": "View Certificate",
         "webDevelopment": "Web Development",
         "uiUxDesign": "UI/UX Design",
-        "completedDate": "Completed {{date}}"
+        "completedDate": "Completed {{date}}",
+        "continueLearning": "Continue Learning",
+        "cartItems": "Items in cart",
+        "purchasedCourses": "Purchased Courses",
+        "purchased": "Purchased"
     },
     "admin": {
         "dashboard": {
@@ -274,6 +280,9 @@
                 "enterDuration": "e.g., 40 hours",
                 "cancel": "Cancel",
                 "create": "Create Course"
+            },
+            "status": {
+                "active": "Active"
             }
         },
         "lectures": {

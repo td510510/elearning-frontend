@@ -1,11 +1,12 @@
 import { api } from './api';
+import type { UserProfile } from '@/types';
 
 // User API endpoints
 export const userApi = {
   /**
-   * Get current user profile
+   * Get current user profile from auth/me endpoint
    */
-  getProfile: () => api.get('/users/profile'),
+  getProfile: (): Promise<{ data: UserProfile }> => api.get('/auth/me'),
 
   /**
    * Update user profile

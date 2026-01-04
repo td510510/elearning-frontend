@@ -21,13 +21,14 @@ import { VideoManagement } from '@/features/admin/VideoManagement';
 import { OrderManagement } from '@/features/admin/OrderManagement';
 import { ProtectedLayout } from '@/components/layout/ProtectedLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
+import type { AuthUser } from './types';
 
 // Layouts are now in components/layout
 
 export default function App() {
   const { isLoggedIn, isAdmin, login, logout } = useAuthStore();
 
-  const handleLogin = ({ token, asAdmin, user }: { token?: string | null; asAdmin?: boolean; user?: Record<string, string | number | null> | null }) => login({ token, asAdmin, user: user as User | undefined });
+  const handleLogin = ({ token, asAdmin, user }: { token?: string | null; asAdmin?: boolean; user?: AuthUser | null }) => login({ token, asAdmin, user: user as User | undefined });
   const handleLogout = () => logout();
 
   const handleNavigate = (isLoggedIn: boolean, isAdmin: boolean) => {

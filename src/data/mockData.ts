@@ -1,86 +1,4 @@
-export interface Course {
-  id: string;
-  title: string;
-  description: string;
-  instructor: string;
-  instructorTitle: string;
-  instructorBio: string;
-  thumbnail: string;
-  category: string;
-  level: 'Beginner' | 'Intermediate' | 'Advanced';
-  duration: string;
-  lessons: number;
-  enrolled: number;
-  rating: number;
-  price: number;
-  isEnrolled?: boolean;
-  progress?: number;
-  hasSample?: boolean;
-  learnPoints: string[];
-}
-
-export interface Lesson {
-  id: string;
-  courseId: string;
-  title: string;
-  duration: string;
-  type: 'video' | 'reading' | 'quiz';
-  completed: boolean;
-  content?: string;
-  isSample?: boolean;
-}
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  avatar: string;
-  enrolledCourses: number;
-  completedCourses: number;
-  totalHours: number;
-  joinDate: string;
-  role: 'student' | 'instructor' | 'admin';
-  status: 'active' | 'inactive';
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  description: string;
-  courseCount: number;
-  icon: string;
-  status: 'active' | 'inactive';
-}
-
-export interface Video {
-  id: string;
-  title: string;
-  courseId: string;
-  lessonId: string;
-  duration: string;
-  size: string;
-  format: string;
-  uploadDate: string;
-  status: 'processing' | 'ready' | 'error';
-  views: number;
-}
-
-export interface Order {
-  id: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
-  courses: { id: string; title: string; price: number }[];
-  total: number;
-  status: 'pending' | 'completed' | 'cancelled' | 'refunded';
-  paymentMethod: string;
-  orderDate: string;
-}
-
-export interface CartItem {
-  courseId: string;
-  course: Course;
-}
+import type { Category, Course, Lesson, Order, User, Video } from "@/types";
 
 export const courses: Course[] = [
   {
@@ -91,7 +9,7 @@ export const courses: Course[] = [
     instructorTitle: 'Senior Instructor',
     instructorBio: 'Expert full-stack developer with 15 years of experience in building scalable web applications. Former Lead Engineer at TechCorp.',
     thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
-    category: 'Web Development',
+    category: { id: '1', name: 'Web Development' },
     level: 'Beginner',
     duration: '40 hours',
     lessons: 156,
@@ -118,7 +36,7 @@ export const courses: Course[] = [
     instructorTitle: 'Principal Data Scientist',
     instructorBio: 'PhD in Computer Science with focus on AI. Published author and researcher in deep learning methodologies.',
     thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
-    category: 'Data Science',
+    category: { id: '2', name: 'Data Science' },
     level: 'Intermediate',
     duration: '50 hours',
     lessons: 203,
@@ -145,7 +63,7 @@ export const courses: Course[] = [
     instructorTitle: 'Lead Product Designer',
     instructorBio: 'Award-winning designer with a portfolio spanning fintech, healthcare, and e-commerce consumer apps.',
     thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80',
-    category: 'Design',
+    category: { id: '3', name: 'Design' },
     level: 'Beginner',
     duration: '30 hours',
     lessons: 98,
@@ -171,7 +89,7 @@ export const courses: Course[] = [
     instructorTitle: 'Mobile Architecture Specialist',
     instructorBio: 'Mobile development expert who has shipped 20+ apps to App Store and Google Play. Passionate about clean architecture.',
     thumbnail: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=80',
-    category: 'Mobile Development',
+    category: { id: '4', name: 'Mobile Development' },
     level: 'Intermediate',
     duration: '35 hours',
     lessons: 124,
@@ -198,7 +116,7 @@ export const courses: Course[] = [
     instructorTitle: 'Marketing Director',
     instructorBio: 'Helping businesses grow their online presence for over a decade. Specialist in growth hacking and viral marketing campaigns.',
     thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
-    category: 'Marketing',
+    category: { id: '5', name: 'Marketing' },
     level: 'Beginner',
     duration: '25 hours',
     lessons: 87,
@@ -224,7 +142,7 @@ export const courses: Course[] = [
     instructorTitle: 'Senior Cloud Architect',
     instructorBio: 'AWS Certified Solutions Architect with background in enterprise infrastructure migration and scaling globally distributed systems.',
     thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
-    category: 'Cloud Computing',
+    category: { id: '6', name: 'Cloud Computing' },
     level: 'Advanced',
     duration: '45 hours',
     lessons: 167,

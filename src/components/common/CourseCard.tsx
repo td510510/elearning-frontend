@@ -1,7 +1,7 @@
 import { Star, Clock, BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { Course } from '@/data/mockData';
 import { useTranslation } from 'react-i18next';
+import type { Course } from '@/types';
 
 interface CourseCardProps {
   course: Course;
@@ -25,14 +25,14 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           className="w-full h-full object-cover"
         />
         <div className="absolute top-3 right-3 bg-white px-3 py-1 rounded-full">
-          <span className="text-gray-700">{t(`levels.${course.level}`)}</span>
+          <span className="text-gray-700">{t(`levels.${course.level.toLowerCase()}`)}</span>
         </div>
       </div>
 
       <div className="p-5">
         <div className="mb-3">
           <span className="text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-            {t(`categories.${course.category}`)}
+            {course?.category?.name || ""}
           </span>
         </div>
 
@@ -54,16 +54,16 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           </div>
         </div>
 
-        {showProgress && course.isEnrolled && course.progress !== undefined ? (
+        {showProgress && course.is_activated && course.completed_percentage !== undefined ? (
           <div className="mb-4">
             <div className="flex justify-between mb-2">
               <span className="text-gray-600">{t('common.progress')}</span>
-              <span className="text-gray-900">{course.progress}%</span>
+              <span className="text-gray-900">{String(course?.completed_percentage)}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all"
-                style={{ width: `${course.progress}%` }}
+                style={{ width: `${course.completed_percentage}%` }}
               />
             </div>
           </div>
@@ -71,7 +71,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
           <p className="text-gray-600">{t('common.by')} {course.instructor}</p>
-          {course.isEnrolled ? (
+          {course.is_activated ? (
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -82,7 +82,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
               {t('common.continue')}
             </button>
           ) : (
-            <p className="text-gray-900">${course.price}</p>
+            <p className="text-gray-900">{Math.round(course.price)} VND</p>
           )}
         </div>
       </div>

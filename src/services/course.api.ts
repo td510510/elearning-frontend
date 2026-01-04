@@ -1,7 +1,8 @@
+import type { Course } from '@/types';
 import { api } from './api';
 
 // Course API endpoints
-interface CourseData {
+export interface CourseData {
   [key: string]: string | number | boolean | object | null;
 }
 
@@ -15,7 +16,7 @@ export const courseApi = {
     search?: string;
     category?: string;
     sortBy?: string;
-  }) => api.get('/courses', { params }),
+  }): Promise<{ data: Course[] }> => api.get('/courses', { params }),
 
   /**
    * Get single course by ID
@@ -47,7 +48,7 @@ export const courseApi = {
   /**
    * Get user's enrolled courses
    */
-  getEnrolledCourses: () => api.get('/courses/enrolled'),
+  getEnrolledCourses: () => api.get('/auth/course-progress'),
 
   /**
    * Get course lectures

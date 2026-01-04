@@ -175,7 +175,7 @@ const get = async <T = unknown>(
   config?: AxiosRequestConfig
 ): Promise<T> => {
   const response = await apiClient.get<ApiResponse<T>>(url, config);
-  return response.data.data as T;
+  return response.data as T;
 };
 
 /**
@@ -187,7 +187,7 @@ const post = async <T = unknown>(
   config?: AxiosRequestConfig
 ): Promise<T> => {
   const response = await apiClient.post<ApiResponse<T>>(url, data, config);
-  return response.data.data as T;
+  return response.data as T;
 };
 
 /**
@@ -199,7 +199,7 @@ const put = async <T = unknown>(
   config?: AxiosRequestConfig
 ): Promise<T> => {
   const response = await apiClient.put<ApiResponse<T>>(url, data, config);
-  return response.data.data as T;
+  return response.data as T;
 };
 
 /**
@@ -211,7 +211,7 @@ const patch = async <T = unknown>(
   config?: AxiosRequestConfig
 ): Promise<T> => {
   const response = await apiClient.patch<ApiResponse<T>>(url, data, config);
-  return response.data.data as T;
+  return response.data as T;
 };
 
 /**
@@ -222,7 +222,7 @@ const del = async <T = unknown>(
   config?: AxiosRequestConfig
 ): Promise<T> => {
   const response = await apiClient.delete<ApiResponse<T>>(url, config);
-  return response.data.data as T;
+  return response.data as T;
 };
 
 export { apiClient, API_BASE_URL };

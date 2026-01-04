@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { orders } from '@/data/mockData';
 import { useTranslation } from 'react-i18next';
 import { CreditCard, CheckCircle2, XCircle, Clock, AlertTriangle, BookOpen, Download } from 'lucide-react';
+import { formatDate } from '@/utils/formatDate';
 
 export function PurchaseHistory() {
     const { t } = useTranslation();
@@ -79,7 +80,7 @@ export function PurchaseHistory() {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-gray-600">${purchase.amount}</td>
-                                        <td className="px-6 py-4 text-gray-600">{new Date(purchase.date).toLocaleDateString()}</td>
+                                        <td className="px-6 py-4 text-gray-600">{formatDate(purchase.date)}</td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2">
                                                 {getStatusIcon(purchase.status)}
