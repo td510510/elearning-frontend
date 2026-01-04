@@ -34,7 +34,8 @@
         "courseManagement": "Quản lý khóa học",
         "account": "Tài khoản",
         "backToCourses": "Quay lại Khóa học",
-        "level": "Trình độ"
+        "level": "Trình độ",
+        "loading": "Đang tải..."
     },
     "auth": {
         "welcomeBack": "Chào mừng trở lại",

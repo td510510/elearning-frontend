@@ -34,7 +34,8 @@
         "courseManagement": "Course Management",
         "account": "Account",
         "backToCourses": "Back to Courses",
-        "level": "Level"
+        "level": "Level",
+        "loading": "Loading..."
     },
     "auth": {
         "welcomeBack": "Welcome Back",
