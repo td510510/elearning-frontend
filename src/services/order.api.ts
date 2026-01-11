@@ -1,64 +1,85 @@
 import { api } from './api';
 
-// Order/Cart API endpoints
-export const orderApi = {
+export interface CreateOrderPayload {
+  course_ids: (string | number)[];
+  total_amount: number;
+  total_courses: number;
+  payment_method?: string;
+  contact_email?: string;
+}
+
+export interface CartItem {
+  id: string | number;
+  course: {
+    id: string | number;
+    title: string;
+    price: number;
+    thumbnail: string;
+    instructor: string;
+  };
+}
+
+export interface CartResponse {
+  items: CartItem[];
+  total_items: number;
+  total_price: number;
+}
+
+// Cart API endpoints (protected)
+export const cartApi = {
   /**
-   * Get user's cart items
+   * Get user's shopping cart
    */
-  getCart: () => api.get('/orders/cart'),
+  getCart: () => api.get<{ data: CartResponse }>('/cart'),
 
   /**
    * Add course to cart
    */
-  addToCart: (courseId: string) =>
-    api.post('/orders/cart', { courseId }),
+  addToCart: (courseId: string | number) =>
+    api.post('/cart', { course_id: courseId }),
 
   /**
-   * Remove course from cart
+   * Remove course from cart by cart item id
    */
-  removeFromCart: (courseId: string) =>
-    api.delete(`/orders/cart/${courseId}`),
+  removeFromCart: (cartId: string | number) =>
+    api.delete(`/cart/${cartId}`),
 
   /**
    * Clear entire cart
    */
-  clearCart: () => api.delete('/orders/cart'),
+  clearCart: () => api.delete('/cart'),
+};
+
+// Order API endpoints (protected)
+export const orderApi = {
+  /**
+   * Create a new order for the authenticated user
+   */
+  createOrder: (payload: CreateOrderPayload) => api.post('/orders', payload),
 
   /**
-   * Checkout - create order
+   * Mark an order as paid
    */
-  checkout: (checkoutData: any) => api.post('/orders/checkout', checkoutData),
+  markAsPaid: (orderId: string | number) => api.put(`/orders/${orderId}/paid`),
 
   /**
    * Get order details
    */
-  getOrder: (orderId: string) => api.get(`/orders/${orderId}`),
+  getOrder: (orderId: string | number) => api.get(`/orders/${orderId}`),
 
   /**
-   * Get all user orders
+   * Get all orders for the authenticated user
    */
-  getOrders: (params?: any) => api.get('/orders', { params }),
+  getOrders: (params?: Record<string, unknown>) => api.get('/orders', { params }),
 
   /**
-   * Cancel order
+   * Admin: get all orders
    */
-  cancelOrder: (orderId: string) =>
-    api.post(`/orders/${orderId}/cancel`, {}),
+  getAllOrders: (params?: Record<string, unknown>) => api.get('/admin/orders', { params }),
 
   /**
-   * Request refund
+   * Admin: update order status
    */
-  requestRefund: (orderId: string, reason: string) =>
-    api.post(`/orders/${orderId}/refund`, { reason }),
-
-  /**
-   * Get all orders (admin only)
-   */
-  getAllOrders: (params?: any) => api.get('/admin/orders', { params }),
-
-  /**
-   * Update order status (admin only)
-   */
-  updateOrderStatus: (orderId: string, status: string) =>
+  updateOrderStatus: (orderId: string | number, status: string) =>
     api.patch(`/admin/orders/${orderId}/status`, { status }),
 };

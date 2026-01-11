@@ -13,9 +13,17 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
+  function handleClickCard() {
+    if (course.is_activated) {
+      navigate(`/learning/${course.id}`);
+      return;
+    }
+    navigate(`/courses/${course.id}`);
+  }
+
   return (
     <div
-      onClick={onClick ?? (() => navigate(`/courses/${course.id}`))}
+      onClick={onClick ?? handleClickCard}
       className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
     >
       <div className="relative h-48 overflow-hidden">

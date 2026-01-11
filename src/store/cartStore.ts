@@ -1,19 +1,17 @@
 import { create } from 'zustand';
-// import type { Course } from '@/data/mockData';
-import { courses } from '@/data/mockData';
 import type { Course } from '@/types';
 
-interface CartState { // define cấu trúc của trạng thái giỏ hàng của user
-    items: Course[]; // item là mảng
-    addItem: (course: Course) => void; // các hàm xử lý của cái item
+interface CartState {
+    items: Course[];
+    addItem: (course: Course) => void;
     removeItem: (courseId: string) => void;
     clearCart: () => void;
 }
 
 // kho lưu trữ trạng thái giỏ hàng của user
 export const useCartStore = create<CartState>((set) => ({
-    // Tự động lấy tất cả các khóa học chưa đăng ký (isEnrolled = false) từ mock data đưa vào giỏ
-    items: courses.filter(c => !c.isEnrolled),
+    // Khởi tạo giỏ hàng trống; các khóa học sẽ được thêm từ UI
+    items: [],
 
     addItem: (course) => set((state) => {
         // Prevent duplicates

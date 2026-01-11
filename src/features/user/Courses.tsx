@@ -142,7 +142,6 @@ export function Courses() {
                 key={course.id}
                 course={course}
                 showProgress
-                onClick={() => navigate(`/courses/${course.id}`)}
               />
             ))}
           </div>
