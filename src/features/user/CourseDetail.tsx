@@ -3,8 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { courseApi } from '@/services/course.api';
+import { cartApi } from '@/services/order.api';
 import { useAuthStore } from '@/store/authStore';
-import { useCartStore } from '@/store/cartStore';
 import type { Course } from '@/types';
 
 export function CourseDetail() {
@@ -12,11 +12,6 @@ export function CourseDetail() {
   const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
   const { user } = useAuthStore();
-  const { addToCart, fetchCart, items } = useCartStore((state) => ({
-    addToCart: state.addToCart,
-    fetchCart: state.fetchCart,
-    items: state.items,
-  }));
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,11 +46,6 @@ export function CourseDetail() {
     fetchCourseDetail();
   }, [courseId, t]);
 
-  useEffect(() => {
-    if (!user) return;
-    fetchCart().catch(() => null);
-  }, [user, fetchCart]);
-
   const handleBuyNow = async () => {
     if (!user) {
       navigate('/login');
@@ -64,16 +54,10 @@ export function CourseDetail() {
 
     if (!course) return;
 
-    const alreadyInCart = items.some((item) => String(item.course.id) === String(course.id));
-    if (alreadyInCart) {
-      navigate('/checkout');
-      return;
-    }
-
     try {
       setAddingToCart(true);
       setCartMessage(null);
-      await addToCart(course);
+      await cartApi.addToCart(course.id);
       navigate('/checkout');
     } catch (err: unknown) {
       console.error('Error adding to cart:', err);
@@ -87,6 +71,9 @@ export function CourseDetail() {
         }
       }
       setCartMessage({ type: 'error', text: message });
+      if (cartMessage) {
+        alert(cartMessage.text);
+      }
     } finally {
       setAddingToCart(false);
     }
@@ -100,15 +87,10 @@ export function CourseDetail() {
 
     if (!course) return;
 
-    if (items.some((item) => String(item.course.id) === String(course.id))) {
-      setCartMessage({ type: 'error', text: t('courseDetail.alreadyInCart') || 'Course is already in your cart' });
-      return;
-    }
-
     try {
       setAddingToCart(true);
       setCartMessage(null);
-      await addToCart(course);
+      await cartApi.addToCart(course.id);
       setCartMessage({ type: 'success', text: t('courseDetail.addedToCart') || 'Course added to cart!' });
       setTimeout(() => setCartMessage(null), 3000);
     } catch (err: unknown) {
@@ -123,6 +105,9 @@ export function CourseDetail() {
         }
       }
       setCartMessage({ type: 'error', text: message });
+      if (cartMessage) {
+        alert(cartMessage.text);
+      }
     } finally {
       setAddingToCart(false);
     }
@@ -191,14 +176,14 @@ export function CourseDetail() {
                   <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
                 ) : (
                   <>
-                    {cartMessage && (
+                    {/* {cartMessage && (
                       <div className={`px-4 py-3 rounded-lg text-sm font-medium ${cartMessage.type === 'success'
                           ? 'bg-green-50 text-green-700 border border-green-200'
                           : 'bg-red-50 text-red-700 border border-red-200'
                         }`}>
                         {cartMessage.text}
                       </div>
-                    )}
+                    )} */}
                     <button
                       onClick={handleBuyNow}
                       disabled={addingToCart}
