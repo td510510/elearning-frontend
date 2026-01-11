@@ -1,18 +1,23 @@
-import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award } from 'lucide-react';
+import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award, ShoppingCart, Zap, Loader } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { courseApi } from '@/services/course.api';
+import { cartApi } from '@/services/order.api';
+import { useAuthStore } from '@/store/authStore';
 import type { Course } from '@/types';
 
 export function CourseDetail() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
+  const { user } = useAuthStore();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     const fetchCourseDetail = async () => {
@@ -22,12 +27,17 @@ export function CourseDetail() {
         setLoading(true);
         setError(null);
 
-        // Fetch course details
+        // Fetch course details directly from API
         const courseResponse = await courseApi.getCourseById(courseId) as { data: Course };
         setCourse(courseResponse.data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Error fetching course details:', err);
-        setError(err.response?.data?.message || t('courseDetail.errorLoading'));
+        let message = t('courseDetail.errorLoading') || 'Error loading course';
+        if (typeof err === 'object' && err && 'response' in err) {
+          const anyErr = err as { response?: { data?: { message?: string } } };
+          message = anyErr.response?.data?.message || message;
+        }
+        setError(message);
       } finally {
         setLoading(false);
       }
@@ -36,11 +46,78 @@ export function CourseDetail() {
     fetchCourseDetail();
   }, [courseId, t]);
 
+  const handleBuyNow = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    if (!course) return;
+
+    try {
+      setAddingToCart(true);
+      setCartMessage(null);
+      await cartApi.addToCart(course.id);
+      navigate('/checkout');
+    } catch (err: unknown) {
+      console.error('Error adding to cart:', err);
+      let message = t('courseDetail.purchaseError') || 'Failed to add course';
+      if (typeof err === 'object' && err && 'response' in err) {
+        const anyErr = err as { response?: { data?: { message?: string }; status?: number } };
+        if (anyErr.response?.status === 409) {
+          message = anyErr.response?.data?.message || t('courseDetail.alreadyInCart') || 'Course is already in your cart';
+        } else {
+          message = anyErr.response?.data?.message || message;
+        }
+      }
+      setCartMessage({ type: 'error', text: message });
+      if (cartMessage) {
+        alert(cartMessage.text);
+      }
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    if (!course) return;
+
+    try {
+      setAddingToCart(true);
+      setCartMessage(null);
+      await cartApi.addToCart(course.id);
+      setCartMessage({ type: 'success', text: t('courseDetail.addedToCart') || 'Course added to cart!' });
+      setTimeout(() => setCartMessage(null), 3000);
+    } catch (err: unknown) {
+      console.error('Error adding to cart:', err);
+      let message = t('courseDetail.purchaseError') || 'Failed to add course';
+      if (typeof err === 'object' && err && 'response' in err) {
+        const anyErr = err as { response?: { data?: { message?: string }; status?: number } };
+        if (anyErr.response?.status === 409) {
+          message = anyErr.response?.data?.message || t('courseDetail.alreadyInCart') || 'Course is already in your cart';
+        } else {
+          message = anyErr.response?.data?.message || message;
+        }
+      }
+      setCartMessage({ type: 'error', text: message });
+      if (cartMessage) {
+        alert(cartMessage.text);
+      }
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
           <p className="text-gray-600">{t('common.loading')}</p>
         </div>
       </div>
@@ -99,7 +176,39 @@ export function CourseDetail() {
                   <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
                 ) : (
                   <>
-                    <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.enrollNow')} - {Math.round(course.price || 0)} VND</button>
+                    {/* {cartMessage && (
+                      <div className={`px-4 py-3 rounded-lg text-sm font-medium ${cartMessage.type === 'success'
+                          ? 'bg-green-50 text-green-700 border border-green-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                        }`}>
+                        {cartMessage.text}
+                      </div>
+                    )} */}
+                    <button
+                      onClick={handleBuyNow}
+                      disabled={addingToCart}
+                      className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {addingToCart ? (
+                        <>
+                          <Loader className="w-5 h-5 animate-spin" />
+                          {t('common.loading')}
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-5 h-5" />
+                          {t('courseDetail.buyNow')} - {Number(course.price || 0).toLocaleString('vi-VN')} VND
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={addingToCart}
+                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ShoppingCart className="w-5 h-5" />
+                      {t('courseDetail.addToCart')}
+                    </button>
                     {course.hasSample && sampleLessons.length > 0 && (
                       <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors">{t('courseDetail.trySample')}</button>
                     )}

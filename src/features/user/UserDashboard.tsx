@@ -162,7 +162,6 @@ export function UserDashboard() {
                 key={course.id}
                 course={course}
                 showProgress
-                onClick={() => navigate(`/courses/${course.id}`)}
               />
             ))}
           </div>

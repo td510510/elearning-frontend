@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { CourseCard } from '@/components/common/CourseCard';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +13,6 @@ export function Courses() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const categories = ['All', 'Web Development', 'Data Science', 'Design', 'Mobile Development', 'Marketing', 'Cloud Computing'];
@@ -142,7 +140,6 @@ export function Courses() {
                 key={course.id}
                 course={course}
                 showProgress
-                onClick={() => navigate(`/courses/${course.id}`)}
               />
             ))}
           </div>

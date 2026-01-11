@@ -2,7 +2,8 @@ import { BookOpen, LayoutDashboard, GraduationCap, User, Settings, Menu, X, Shop
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCartStore } from '@/store/cartStore';
+import { useAuthStore } from '@/store/authStore';
+import { cartApi } from '@/services/order.api';
 import { appConfig } from '@/config/app.config';
 
 interface NavbarProps {
@@ -22,12 +23,12 @@ interface NavItem {
 export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn = true }: NavbarProps) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const { user } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [cartItemsCount, setCartItemsCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const items = useCartStore((state) => state.items);
-  const cartItemsCount = items.length;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -41,6 +42,23 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  // Fetch cart count from API when user is logged in
+  useEffect(() => {
+    if (!user || !isLoggedIn || isAdmin) return;
+
+    const fetchCartCount = async () => {
+      try {
+        const response = await cartApi.getCart() as { data: { total_items: number } };
+        setCartItemsCount(response.data.total_items || 0);
+      } catch (err) {
+        console.error('Error fetching cart count:', err);
+        setCartItemsCount(0);
+      }
+    };
+
+    fetchCartCount();
+  }, [user, isLoggedIn, isAdmin]);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'en' ? 'vi' : 'en';

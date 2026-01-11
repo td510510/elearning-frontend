@@ -1,137 +1,282 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CreditCard, Lock, CheckCircle2 } from 'lucide-react';
-import { courses } from '@/data/mockData';
+import { CheckCircle2, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuthStore } from '@/store/authStore';
+import { orderApi, cartApi, type CreateOrderPayload, type CartItem } from '@/services/order.api';
+
+interface OrderResponse {
+  id?: string | number;
+  status?: string;
+  total_amount?: number;
+  total?: number;
+  payment_method?: string;
+  message?: string;
+}
 
 export function Checkout() {
-  const [step, setStep] = useState<'payment' | 'success'>('payment');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal'>('card');
+  const [step, setStep] = useState<'review' | 'success'>('review');
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [totalPrice, setTotalPrice] = useState(0);
+  const [orderResult, setOrderResult] = useState<OrderResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { user } = useAuthStore();
 
-  const cartItems = [courses.find(c => c.id === '3')!, courses.find(c => c.id === '6')!];
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const tax = subtotal * 0.1;
-  const total = subtotal + tax;
+  const fetchCart = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await cartApi.getCart() as { data: { items: CartItem[]; total_price: number } };
+      setCartItems(response.data.items);
+      setTotalPrice(response.data.total_price);
+    } catch (err: unknown) {
+      console.error('Error fetching cart:', err);
+      let message = t('checkout.cartLoadError') || 'Failed to load cart';
+      if (typeof err === 'object' && err && 'response' in err) {
+        const anyErr = err as { response?: { data?: { message?: string } } };
+        message = anyErr.response?.data?.message || message;
+      }
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [t]);
 
-  const handlePayment = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    fetchCart();
+  }, [user, navigate, fetchCart]);
+
+  const tax = totalPrice * 0.1;
+  const total = totalPrice + tax;
+
+  const handlePurchase = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStep('success');
+    setError(null);
+    setIsProcessing(true);
+
+    try {
+      if (!user) {
+        navigate('/login');
+        return;
+      }
+
+      const courseIds = cartItems.map(item => item.course.id);
+      const payload: CreateOrderPayload = {
+        course_ids: courseIds,
+        total_amount: total,
+        total_courses: cartItems.length,
+        payment_method: 'online',
+        contact_email: user.email || '',
+      };
+
+      const { data } = await orderApi.createOrder(payload) as { data: OrderResponse };
+
+      // Best-effort mark as paid to match backend route
+      if (data?.id) {
+        orderApi.markAsPaid(String(data.id)).catch(() => null);
+      }
+
+      // Clear cart after successful order
+      await cartApi.clearCart().catch(() => null);
+
+      setOrderResult(data);
+      setStep('success');
+    } catch (err: unknown) {
+      console.error('Purchase error:', err);
+      let message = t('checkout.purchaseError') || 'Purchase failed. Please try again.';
+      if (typeof err === 'object' && err && 'response' in err) {
+        const anyErr = err as { response?: { data?: { message?: string } } };
+        message = anyErr.response?.data?.message || message;
+      }
+      setError(message);
+    } finally {
+      setIsProcessing(false);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">{t('common.loading')}</p>
+        </div>
+      </div>
+    );
+  }
 
   if (step === 'success') {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center mb-12">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-6">
             <CheckCircle2 className="w-12 h-12 text-green-600" />
           </div>
-          <h1 className="text-gray-900 mb-4">{t('checkout.successTitle')}</h1>
-          <p className="text-gray-600 mb-8">{t('checkout.successSubtitle')}</p>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-            <h3 className="text-gray-900 mb-4">{t('checkout.orderDetails')}</h3>
-            <div className="space-y-3">
-              {cartItems.map(course => (
-                <div key={course.id} className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-700">{course.title}</span>
-                  <span className="text-gray-900">${course.price.toFixed(2)}</span>
-                </div>
-              ))}
-              <div className="flex justify-between pt-2">
-                <span className="text-gray-900">{t('checkout.total')}</span>
-                <span className="text-gray-900">${total.toFixed(2)}</span>
+          <h1 className="text-gray-900 mb-2">{t('checkout.successTitle')}</h1>
+          <p className="text-gray-600 mb-2">{orderResult?.message || t('checkout.successSubtitle')}</p>
+          {orderResult?.id && (
+            <p className="text-gray-700 font-semibold">{t('checkout.orderId', { id: orderResult.id })}</p>
+          )}
+          {user?.email && (
+            <p className="text-gray-600 text-sm">{t('checkout.activationCodeSentTo')} <strong>{user.email}</strong></p>
+          )}
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+          <h3 className="text-gray-900 font-semibold mb-4">{t('checkout.orderDetails')}</h3>
+          <div className="space-y-3">
+            {cartItems.map(item => (
+              <div key={item.id} className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-gray-700">{item.course.title}</span>
+                <span className="text-gray-900">{Number(item.course.price).toLocaleString('vi-VN')} VND</span>
               </div>
+            ))}
+            <div className="flex justify-between pt-2 border-t border-gray-200">
+              <span className="text-gray-900 font-semibold">{t('checkout.total')}</span>
+              <span className="text-gray-900 font-semibold">{(orderResult?.total_amount || orderResult?.total || total).toLocaleString('vi-VN')} VND</span>
             </div>
+            {orderResult?.payment_method && (
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>{t('checkout.paymentMethod')}</span>
+                <span className="capitalize">{orderResult.payment_method}</span>
+              </div>
+            )}
+            {orderResult?.status && (
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>{t('purchaseHistory.status')}</span>
+                <span className="capitalize">{orderResult.status}</span>
+              </div>
+            )}
           </div>
-          <div className="flex gap-4 justify-center">
-            <button onClick={() => navigate('/dashboard')} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{t('checkout.goToDashboard')}</button>
-            <button onClick={() => navigate('/courses')} className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">{t('checkout.browseMore')}</button>
-          </div>
+        </div>
+
+        <div className="flex gap-4 justify-center">
+          <button onClick={() => navigate('/dashboard')} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{t('checkout.goToDashboard')}</button>
+          <button onClick={() => navigate('/courses')} className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">{t('checkout.browseMore')}</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center">
+          <h2 className="text-gray-900 mb-4">{t('cart.emptyTitle')}</h2>
+          <p className="text-gray-600 mb-8">{t('cart.emptySubtitle')}</p>
+          <button onClick={() => navigate('/courses')} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{t('cart.browseCourses')}</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <h1 className="text-gray-900 mb-2">{t('checkout.title')}</h1>
-        <p className="text-gray-600">{t('checkout.subtitle')}</p>
+        <p className="text-gray-600">{t('checkout.subtitleDirect')}</p>
       </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-gray-900 mb-6">{t('checkout.paymentMethod')}</h2>
-            <div className="flex gap-4 mb-6">
-              <button onClick={() => setPaymentMethod('card')} className={`flex-1 p-4 border-2 rounded-lg transition-colors ${paymentMethod === 'card' ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
-                <CreditCard className="w-6 h-6 mx-auto mb-2" />
-                <p className="text-gray-900">{t('checkout.creditCard')}</p>
-              </button>
-              <button onClick={() => setPaymentMethod('paypal')} className={`flex-1 p-4 border-2 rounded-lg transition-colors ${paymentMethod === 'paypal' ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
-                <div className="w-6 h-6 mx-auto mb-2 bg-blue-600 rounded"></div>
-                <p className="text-gray-900">{t('checkout.paypal')}</p>
-              </button>
-            </div>
-            {paymentMethod === 'card' ? (
-              <form onSubmit={handlePayment} className="space-y-4">
-                <div>
-                  <label className="block text-gray-700 mb-2">{t('checkout.cardNumber')}</label>
-                  <input type="text" placeholder="1234 5678 9012 3456" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required />
-                </div>
-                <div>
-                  <label className="block text-gray-700 mb-2">{t('checkout.cardholderName')}</label>
-                  <input type="text" placeholder="John Doe" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-700 mb-2">{t('checkout.expiryDate')}</label>
-                    <input type="text" placeholder="MM/YY" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required />
-                  </div>
-                  <div>
-                    <label className="block text-gray-700 mb-2">{t('checkout.cvv')}</label>
-                    <input type="text" placeholder="123" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required />
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
-                    <Lock className="w-5 h-5" />
-                    {t('checkout.completePurchase')} - ${total.toFixed(2)}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-600 mb-6">{t('checkout.redirectPaypal')}</p>
-                <button onClick={handlePayment} className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{t('checkout.continuePaypal')}</button>
-              </div>
-            )}
-            <div className="mt-6 flex items-center gap-2 text-gray-600">
-              <Lock className="w-4 h-4" />
-              <p>{t('checkout.securePayment')}</p>
-            </div>
-          </div>
-        </div>
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-4">
-            <h3 className="text-gray-900 mb-6">{t('checkout.orderSummary')}</h3>
-            <div className="space-y-4 mb-6">
-              {cartItems.map(course => (
-                <div key={course.id} className="flex gap-3">
-                  <img src={course.thumbnail} alt={course.title} className="w-16 h-12 object-cover rounded" />
+          {/* Order Review */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <h2 className="text-gray-900 font-semibold mb-4">{t('checkout.orderDetails')}</h2>
+            <div className="space-y-4 divide-y divide-gray-200">
+              {cartItems.map(item => (
+                <div key={item.id} className="py-4 flex gap-4">
+                  <img src={item.course.thumbnail} alt={item.course.title} className="w-24 h-16 object-cover rounded" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-gray-900 line-clamp-2">{course.title}</p>
-                    <p className="text-gray-600">${course.price.toFixed(2)}</p>
+                    <p className="text-gray-900 font-medium line-clamp-2">{item.course.title}</p>
+                    <p className="text-gray-600 text-sm">{t('common.by')} {item.course.instructor}</p>
+                    <p className="text-gray-900 font-semibold mt-2">{Number(item.course.price).toLocaleString('vi-VN')} VND</p>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="space-y-3 pt-4 border-t border-gray-200">
-              <div className="flex justify-between text-gray-600"><span>{t('checkout.subtotal')}</span><span>${subtotal.toFixed(2)}</span></div>
-              <div className="flex justify-between text-gray-600"><span>{t('checkout.tax')}</span><span>${tax.toFixed(2)}</span></div>
-              <div className="pt-3 border-t border-gray-200">
-                <div className="flex justify-between text-gray-900"><span>{t('checkout.total')}</span><span>${total.toFixed(2)}</span></div>
+          </div>
+
+          {/* Contact Email */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <form onSubmit={handlePurchase} className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-700 font-medium">{t('checkout.contactEmail')}</p>
+                  <p className="text-gray-600 text-sm">{user?.email || 'No email'}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  {t('checkout.updateEmail')}
+                </button>
               </div>
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isProcessing || cartItems.length === 0}
+                className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader className="w-5 h-5 animate-spin" />
+                    {t('checkout.processing')}
+                  </>
+                ) : (
+                  <>
+                    {t('checkout.buyNow')} - {Number(total).toLocaleString('vi-VN')} VND
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Summary Sidebar */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-4">
+            <h3 className="text-gray-900 font-semibold mb-4 text-lg">{t('cart.orderSummary')}</h3>
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between text-gray-600">
+                <span>{t('cart.subtotal')}</span>
+                <span>{Number(totalPrice).toLocaleString('vi-VN')} VND</span>
+              </div>
+              <div className="flex justify-between text-gray-600">
+                <span>{t('cart.tax')}</span>
+                <span>{Number(tax).toLocaleString('vi-VN')} VND</span>
+              </div>
+              <div className="pt-3 border-t border-gray-200">
+                <div className="flex justify-between text-gray-900 font-semibold text-lg">
+                  <span>{t('cart.total')}</span>
+                  <span>{Number(total).toLocaleString('vi-VN')} VND</span>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => navigate('/cart')}
+              className="w-full py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+            >
+              {t('checkout.editCart')}
+            </button>
+
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm font-semibold text-gray-900 mb-2">{t('cart.guaranteeTitle')}</p>
+              <p className="text-xs text-gray-600">{t('cart.guaranteeSubtitle')}</p>
             </div>
           </div>
         </div>
