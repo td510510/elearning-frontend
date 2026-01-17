@@ -2,39 +2,16 @@ import { useEffect, useState } from 'react';
 import { Trash2, ShoppingBag, ArrowRight, Loader } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { cartApi, type CartItem } from '@/services/order.api';
 import { useAuthStore } from '@/store/authStore';
+import { useCartStore } from '@/store/cartStore';
 
 export function Cart() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const { items: cartItems, totalPrice, isLoading, fetchCart, removeItem } = useCartStore();
 
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [totalPrice, setTotalPrice] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | number | null>(null);
-
-  const fetchCart = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const response = await cartApi.getCart() as { data: { items: CartItem[]; total_price: number } };
-      setCartItems(response.data.items);
-      setTotalPrice(response.data.total_price);
-    } catch (err: unknown) {
-      console.error('Error fetching cart:', err);
-      let message = t('cart.emptySubtitle');
-      if (typeof err === 'object' && err && 'response' in err) {
-        const anyErr = err as { response?: { data?: { message?: string } } };
-        message = anyErr.response?.data?.message || message;
-      }
-      setError(message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   useEffect(() => {
     if (!user) {
@@ -42,23 +19,13 @@ export function Cart() {
       return;
     }
     fetchCart();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, navigate]);
+  }, [user, navigate, fetchCart]);
 
   const handleRemove = async (cartId: string | number) => {
     try {
       setRemovingId(cartId);
-      await cartApi.removeFromCart(cartId);
-      setCartItems(prev => prev.filter(item => item.id !== cartId));
-      setTotalPrice(prev => prev - (cartItems.find(c => c.id === cartId)?.course.price || 0));
-    } catch (err: unknown) {
-      console.error('Error removing from cart:', err);
-      let message = t('cart.removeError') || 'Failed to remove item';
-      if (typeof err === 'object' && err && 'response' in err) {
-        const anyErr = err as { response?: { data?: { message?: string } } };
-        message = anyErr.response?.data?.message || message;
-      }
-      setError(message);
+      const result = await removeItem(cartId);
+      alert(result.message);
     } finally {
       setRemovingId(null);
     }
@@ -106,12 +73,6 @@ export function Cart() {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('cart.title')}</h1>
         <p className="text-gray-600">{t('cart.coursesInCart', { count: cartItems.length })}</p>
       </div>
-
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-red-700">
-          {error}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">

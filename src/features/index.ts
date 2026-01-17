@@ -7,6 +7,8 @@ export * from './user/Learning';
 export * from './user/Profile';
 export * from './user/Cart';
 export * from './user/Checkout';
+export * from './user/ActivateCourse';
+export * from './user/PurchaseHistory';
 export * from './user/Certificates';
 export * from './admin/AdminDashboard';
 export * from './admin/CourseManagement';

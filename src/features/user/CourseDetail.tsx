@@ -1,10 +1,10 @@
-import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award, ShoppingCart, Zap, Loader } from 'lucide-react';
+import { Star, Clock, BookOpen, Users, Play, FileText, CheckCircle2, Award, ShoppingCart, Zap, Loader, Key } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { courseApi } from '@/services/course.api';
-import { cartApi } from '@/services/order.api';
 import { useAuthStore } from '@/store/authStore';
+import { useCartStore } from '@/store/cartStore';
 import type { Course } from '@/types';
 
 export function CourseDetail() {
@@ -12,12 +12,12 @@ export function CourseDetail() {
   const { t } = useTranslation();
   const { courseId } = useParams<{ courseId: string }>();
   const { user } = useAuthStore();
+  const { addItem: addToCart } = useCartStore();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [cartMessage, setCartMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     const fetchCourseDetail = async () => {
@@ -56,23 +56,13 @@ export function CourseDetail() {
 
     try {
       setAddingToCart(true);
-      setCartMessage(null);
-      await cartApi.addToCart(course.id);
-      navigate('/checkout');
-    } catch (err: unknown) {
-      console.error('Error adding to cart:', err);
-      let message = t('courseDetail.purchaseError') || 'Failed to add course';
-      if (typeof err === 'object' && err && 'response' in err) {
-        const anyErr = err as { response?: { data?: { message?: string }; status?: number } };
-        if (anyErr.response?.status === 409) {
-          message = anyErr.response?.data?.message || t('courseDetail.alreadyInCart') || 'Course is already in your cart';
-        } else {
-          message = anyErr.response?.data?.message || message;
-        }
-      }
-      setCartMessage({ type: 'error', text: message });
-      if (cartMessage) {
-        alert(cartMessage.text);
+      const result = await addToCart(course.id);
+
+      if (result.success) {
+        alert(t('courseDetail.addedToCart') || result.message);
+        navigate('/checkout');
+      } else {
+        alert(result.message);
       }
     } finally {
       setAddingToCart(false);
@@ -89,25 +79,8 @@ export function CourseDetail() {
 
     try {
       setAddingToCart(true);
-      setCartMessage(null);
-      await cartApi.addToCart(course.id);
-      setCartMessage({ type: 'success', text: t('courseDetail.addedToCart') || 'Course added to cart!' });
-      setTimeout(() => setCartMessage(null), 3000);
-    } catch (err: unknown) {
-      console.error('Error adding to cart:', err);
-      let message = t('courseDetail.purchaseError') || 'Failed to add course';
-      if (typeof err === 'object' && err && 'response' in err) {
-        const anyErr = err as { response?: { data?: { message?: string }; status?: number } };
-        if (anyErr.response?.status === 409) {
-          message = anyErr.response?.data?.message || t('courseDetail.alreadyInCart') || 'Course is already in your cart';
-        } else {
-          message = anyErr.response?.data?.message || message;
-        }
-      }
-      setCartMessage({ type: 'error', text: message });
-      if (cartMessage) {
-        alert(cartMessage.text);
-      }
+      const result = await addToCart(course.id);
+      alert(result.message);
     } finally {
       setAddingToCart(false);
     }
@@ -171,9 +144,11 @@ export function CourseDetail() {
                   <span>{Array.isArray(course.lessons) ? course.lessons.length : course.lessons || 0} {t('courseDetail.lessons')}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {course.isEnrolled ? (
-                  <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
+                  <>
+                    <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">{t('courseDetail.continueLearning')}</button>
+                  </>
                 ) : (
                   <>
                     {/* {cartMessage && (
@@ -187,7 +162,7 @@ export function CourseDetail() {
                     <button
                       onClick={handleBuyNow}
                       disabled={addingToCart}
-                      className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button"
                     >
                       {addingToCart ? (
                         <>
@@ -204,13 +179,20 @@ export function CourseDetail() {
                     <button
                       onClick={handleAddToCart}
                       disabled={addingToCart}
-                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button"
                     >
                       <ShoppingCart className="w-5 h-5" />
                       {t('courseDetail.addToCart')}
                     </button>
+                    <button
+                      onClick={() => navigate(`/activate/${course.id}`)}
+                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 w-full md:w-auto justify-center flex-button"
+                    >
+                      <Key className="w-5 h-5" />
+                      {t('courseDetail.activateCode') || 'Activate with Code'}
+                    </button>
                     {course.hasSample && sampleLessons.length > 0 && (
-                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors">{t('courseDetail.trySample')}</button>
+                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 flex-button">{t('courseDetail.trySample')}</button>
                     )}
                   </>
                 )}

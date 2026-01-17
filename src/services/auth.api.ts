@@ -73,4 +73,10 @@ export const authApi = {
    */
   resetPassword: (token: string, newPassword: string) =>
     api.post('/auth/reset-password', { token, newPassword }),
+
+  /**
+   * Get user's course progress and certificates
+   */
+  getCourseProgress: () =>
+    api.get('/auth/course-progress'),
 };

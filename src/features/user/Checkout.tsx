@@ -3,28 +3,35 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { useCartStore } from '@/store/cartStore';
 import { orderApi, cartApi, type CreateOrderPayload, type CartItem } from '@/services/order.api';
 
-interface OrderResponse {
-  id?: string | number;
-  status?: string;
-  total_amount?: number;
-  total?: number;
-  payment_method?: string;
+interface OrderCreateResponse {
   message?: string;
+  data?: {
+    order_id: string | number;
+    total_amount: number;
+    total_courses: number;
+    status: string;
+    payment_method: string;
+  };
 }
 
 export function Checkout() {
   const [step, setStep] = useState<'review' | 'success'>('review');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [totalPrice, setTotalPrice] = useState(0);
-  const [orderResult, setOrderResult] = useState<OrderResponse | null>(null);
+  const [orderResult, setOrderResult] = useState<OrderCreateResponse['data'] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'CARD' | 'BANK_TRANSFER'>('COD');
+  const [purchasedItems, setPurchasedItems] = useState<CartItem[]>([]);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const { fetchCart: refreshCartStore } = useCartStore();
 
   const fetchCart = useCallback(async () => {
     try {
@@ -68,27 +75,27 @@ export function Checkout() {
         return;
       }
 
-      const courseIds = cartItems.map(item => item.course.id);
       const payload: CreateOrderPayload = {
-        course_ids: courseIds,
-        total_amount: total,
-        total_courses: cartItems.length,
-        payment_method: 'online',
-        contact_email: user.email || '',
+        payment_method: paymentMethod,
       };
 
-      const { data } = await orderApi.createOrder(payload) as { data: OrderResponse };
+      const data = await orderApi.createOrder(payload) as OrderCreateResponse;
 
-      // Best-effort mark as paid to match backend route
-      if (data?.id) {
-        orderApi.markAsPaid(String(data.id)).catch(() => null);
+      // Immediately mark order as paid to trigger activation email from backend
+      if (data?.data?.order_id) {
+        orderApi.markAsPaid(String(data.data.order_id)).catch(() => null);
       }
 
-      // Clear cart after successful order
-      await cartApi.clearCart().catch(() => null);
+      // Preserve current cart items for the success screen before backend clears cart
+      setPurchasedItems(cartItems);
 
-      setOrderResult(data);
+      // Refresh global cart store to update navbar badge and other consumers
+      await refreshCartStore();
+
+      setOrderResult(data.data || null);
+      setSuccessMessage(data.message || t('checkout.successSubtitle'));
       setStep('success');
+      alert(data.message || t('checkout.successTitle') || 'Order created successfully!');
     } catch (err: unknown) {
       console.error('Purchase error:', err);
       let message = t('checkout.purchaseError') || 'Purchase failed. Please try again.';
@@ -97,6 +104,7 @@ export function Checkout() {
         message = anyErr.response?.data?.message || message;
       }
       setError(message);
+      alert(message);
     } finally {
       setIsProcessing(false);
     }
@@ -114,6 +122,8 @@ export function Checkout() {
   }
 
   if (step === 'success') {
+    const itemsToDisplay = purchasedItems.length > 0 ? purchasedItems : cartItems;
+
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
@@ -121,9 +131,9 @@ export function Checkout() {
             <CheckCircle2 className="w-12 h-12 text-green-600" />
           </div>
           <h1 className="text-gray-900 mb-2">{t('checkout.successTitle')}</h1>
-          <p className="text-gray-600 mb-2">{orderResult?.message || t('checkout.successSubtitle')}</p>
-          {orderResult?.id && (
-            <p className="text-gray-700 font-semibold">{t('checkout.orderId', { id: orderResult.id })}</p>
+          <p className="text-gray-600 mb-2">{successMessage || t('checkout.successSubtitle')}</p>
+          {orderResult?.order_id && (
+            <p className="text-gray-700 font-semibold">{t('checkout.orderId', { id: orderResult.order_id })}</p>
           )}
           {user?.email && (
             <p className="text-gray-600 text-sm">{t('checkout.activationCodeSentTo')} <strong>{user.email}</strong></p>
@@ -133,7 +143,7 @@ export function Checkout() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
           <h3 className="text-gray-900 font-semibold mb-4">{t('checkout.orderDetails')}</h3>
           <div className="space-y-3">
-            {cartItems.map(item => (
+            {itemsToDisplay.map(item => (
               <div key={item.id} className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-700">{item.course.title}</span>
                 <span className="text-gray-900">{Number(item.course.price).toLocaleString('vi-VN')} VND</span>
@@ -141,7 +151,7 @@ export function Checkout() {
             ))}
             <div className="flex justify-between pt-2 border-t border-gray-200">
               <span className="text-gray-900 font-semibold">{t('checkout.total')}</span>
-              <span className="text-gray-900 font-semibold">{(orderResult?.total_amount || orderResult?.total || total).toLocaleString('vi-VN')} VND</span>
+              <span className="text-gray-900 font-semibold">{(orderResult?.total_amount || total).toLocaleString('vi-VN')} VND</span>
             </div>
             {orderResult?.payment_method && (
               <div className="flex justify-between text-sm text-gray-600">
@@ -152,7 +162,7 @@ export function Checkout() {
             {orderResult?.status && (
               <div className="flex justify-between text-sm text-gray-600">
                 <span>{t('purchaseHistory.status')}</span>
-                <span className="capitalize">{orderResult.status}</span>
+                <span className="capitalize">Thành công</span>
               </div>
             )}
           </div>
@@ -219,6 +229,49 @@ export function Checkout() {
                 >
                   {t('checkout.updateEmail')}
                 </button>
+              </div>
+
+              {/* Payment Method Selection */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <label className="block text-gray-700 font-medium">
+                    {t('checkout.paymentMethod')}
+                  </label>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-1">
+                  {[{
+                    value: 'COD' as const,
+                    title: 'Cash on Delivery (COD)',
+                    description: 'Pay when you receive access',
+                  }, {
+                    value: 'CARD' as const,
+                    title: 'Credit/Debit Card',
+                    description: 'Pay securely with your card',
+                  }, {
+                    value: 'BANK_TRANSFER' as const,
+                    title: 'Bank Transfer',
+                    description: 'Transfer directly to our bank account',
+                  }].map(option => (
+                    <label
+                      key={option.value}
+                      className={`flex gap-3 p-4 border rounded-lg cursor-pointer transition-colors items-center ${paymentMethod === option.value ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:bg-gray-50'}`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={option.value}
+                        checked={paymentMethod === option.value}
+                        onChange={(e) => setPaymentMethod(e.target.value as typeof option.value)}
+                        className="mt-1"
+                      />
+                      <div>
+                        <p className="text-gray-900 font-medium">{option.title}</p>
+                        <p className="text-gray-600 text-sm">{option.description}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {error && (
