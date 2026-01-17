@@ -1,11 +1,7 @@
 import { api } from './api';
 
 export interface CreateOrderPayload {
-  course_ids: (string | number)[];
-  total_amount: number;
-  total_courses: number;
-  payment_method?: string;
-  contact_email?: string;
+  payment_method: 'COD' | 'CARD' | 'BANK_TRANSFER';
 }
 
 export interface CartItem {
@@ -82,4 +78,16 @@ export const orderApi = {
    */
   updateOrderStatus: (orderId: string | number, status: string) =>
     api.patch(`/admin/orders/${orderId}/status`, { status }),
+};
+
+// Course Progress API endpoints (protected)
+export const courseProgressApi = {
+  /**
+   * Activate a course with activation code
+   */
+  activateCourse: (courseId: string | number, code: string) =>
+    api.put('/course-progress/activate', {
+      course_id: courseId,
+      code
+    }),
 };

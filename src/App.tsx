@@ -10,6 +10,7 @@ import { Profile } from '@/features/user/Profile';
 import { PurchaseHistory } from '@/features/user/PurchaseHistory';
 import { Cart } from '@/features/user/Cart';
 import { Checkout } from '@/features/user/Checkout';
+import { ActivateCourse } from '@/features/user/ActivateCourse';
 import { Certificates } from '@/features/user/Certificates';
 import { VerificationPage } from '@/features/user/VerificationPage';
 import { AdminDashboard } from '@/features/admin/AdminDashboard';
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:courseId" element={<CourseDetail />} />
         <Route path="/learning/:courseId" element={<Learning />} />
+        <Route path="/activate/:courseId" element={<ActivateCourse />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/purchase-history" element={<PurchaseHistory />} />
         <Route path="/cart" element={<Cart />} />

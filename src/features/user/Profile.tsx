@@ -157,7 +157,7 @@ export function Profile() {
                       >
                         {t('profile.continueLearning')}
                       </button>
-                      <span className="text-gray-600 text-sm">{t('profile.purchased')}: {formatDate(course.created_at)}</span>
+                      <span className="text-gray-600 text-sm">{t('profile.purchased')}: {formatDate(course.updated_at)}</span>
                     </div>
                   </div>
                 </div>
