@@ -129,7 +129,7 @@ export function UserDashboard() {
             <h2 className="text-gray-900">{t('dashboard.continueLearning')}</h2>
             <button
               onClick={() => navigate('/courses')}
-              className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+              className="flex items-center gap-2 text-blue-600 hover:text-blue-700 cursor-pointer"
             >
               {t('dashboard.viewAll')}
               <ArrowRight className="w-4 h-4" />
