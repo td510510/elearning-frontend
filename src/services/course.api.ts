@@ -12,16 +12,38 @@ export const courseApi = {
    */
   getCourses: (params?: {
     page?: number;
-    limit?: number;
-    search?: string;
-    category?: string;
-    sortBy?: string;
-  }): Promise<{ data: Course[] }> => api.get('/courses', { params }),
+    per_page?: number;
+    level?: string;
+    category_id?: number | string;
+  }): Promise<{ data: Course[]; pagination: any }> => api.get('/courses', { params }),
+
+  /**
+   * Search courses with pagination and filters
+   */
+  searchCourses: (query: string, params?: {
+    page?: number;
+    per_page?: number;
+    level?: string;
+    category_id?: number | string;
+  }) =>
+    api.get('/courses/search', { params: { q: query, ...params } }),
 
   /**
    * Get single course by ID
    */
   getCourseById: (courseId: string) => api.get(`/courses/${courseId}`),
+
+  /**
+   * Get lesson video
+   */
+  getLesson: (courseId: string, lessonId: string) =>
+    api.get(`/courses/${courseId}/lessons/${lessonId}`),
+
+  /**
+   * Mark lesson as completed
+   */
+  completeLesson: (courseId: string, lessonId: string) =>
+    api.post(`/courses/${courseId}/lessons/${lessonId}/complete`, {}),
 
   /**
    * Create new course (admin only)

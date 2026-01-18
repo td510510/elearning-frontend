@@ -142,7 +142,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                     <div key={index} className="relative" ref={isOpen ? dropdownRef : null}>
                       <button
                         onClick={() => toggleDropdown(item.label)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${isActive || isOpen ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${isActive || isOpen ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
                       >
                         <Icon className="w-5 h-5" />
                         {item.label}

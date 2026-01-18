@@ -37,7 +37,9 @@
         "back": "Quay lại",
         "error": "Lỗi",
         "level": "Trình độ",
-        "loading": "Đang tải..."
+        "loading": "Đang tải...",
+        "previous": "Trước",
+        "next": "Tiếp"
     },
     "auth": {
         "welcomeBack": "Chào mừng trở lại",
@@ -78,6 +80,10 @@
         "level": "Trình độ",
         "all": "Tất cả",
         "showing": "Đang hiển thị",
+        "of": "trên",
+        "itemsPerPage": "Số mục mỗi trang",
+        "noCourses": "Không có khóa học nào",
+        "noSearchResults": "Không tìm thấy khóa học phù hợp với tìm kiếm của bạn",
         "noCoursesFound": "Không tìm thấy khóa học nào phù hợp"
     },
     "levels": {
@@ -141,6 +147,7 @@
         "addToCart": "Thêm vào giỏ hàng",
         "activateCode": "Kích hoạt bằng mã",
         "trySample": "Học thử miễn phí",
+        "tryLearning": "Học thử",
         "courseNotFound": "Không tìm thấy khóa học",
         "aboutCourse": "Về khóa học này",
         "whatYouLearn": "Bạn sẽ học được gì",
@@ -383,17 +390,23 @@
     },
     "learning": {
         "contentNotFound": "Không tìm thấy nội dung khóa học",
+        "noLessons": "Khóa học này chưa có bài học",
         "lesson": "Bài học",
         "of": "trong số",
         "previous": "Trước",
         "next": "Tiếp theo",
         "markComplete": "Đánh dấu hoàn thành",
+        "completionSuccess": "Bài học đã được đánh dấu hoàn thành!",
         "courseContent": "Nội dung khóa học",
         "completed": "hoàn thành",
         "readingDescription": "Đây là bài học đọc. Trong ứng dụng thực tế, phần này sẽ chứa nội dung văn bản đầy đủ, bài báo hoặc tài liệu để học viên đọc và học tập.",
         "readingNote": "Học viên có thể dành thời gian đọc tài liệu, ghi chú và tiến hành theo tốc độ của riêng mình.",
         "quizDescription": "Đây là bài kiểm tra. Kiểm tra kiến thức của bạn với các câu hỏi tương tác.",
-        "sampleAnswer": "Tùy chọn câu trả lời mẫu"
+        "sampleAnswer": "Tùy chọn câu trả lời mẫu",
+        "videoNotSupported": "Trình duyệt của bạn không hỗ trợ phát video",
+        "videoNotAvailable": "Video không khả dụng cho bài học này",
+        "purchasePrompt": "Bạn cần mua khóa học này để xem tiếp",
+        "purchaseRequired": "Bạn cần mua khóa học này để truy cập bài học"
     },
     "cart": {
         "emptyTitle": "Giỏ hàng của bạn đang trống",

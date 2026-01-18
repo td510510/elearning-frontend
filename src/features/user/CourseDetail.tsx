@@ -162,7 +162,7 @@ export function CourseDetail() {
                     <button
                       onClick={handleBuyNow}
                       disabled={addingToCart}
-                      className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button"
+                      className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button cursor-pointer"
                     >
                       {addingToCart ? (
                         <>
@@ -179,20 +179,26 @@ export function CourseDetail() {
                     <button
                       onClick={handleAddToCart}
                       disabled={addingToCart}
-                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button"
+                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed flex-button cursor-pointer"
                     >
                       <ShoppingCart className="w-5 h-5" />
                       {t('courseDetail.addToCart')}
                     </button>
                     <button
                       onClick={() => navigate(`/activate/${course.id}`)}
-                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 w-full md:w-auto justify-center flex-button"
+                      className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 w-full md:w-auto justify-center flex-button cursor-pointer"
                     >
                       <Key className="w-5 h-5" />
                       {t('courseDetail.activateCode') || 'Activate with Code'}
                     </button>
                     {course.hasSample && sampleLessons.length > 0 && (
-                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 flex-button">{t('courseDetail.trySample')}</button>
+                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 w-full md:w-auto justify-center flex-button cursor-pointer">{t('courseDetail.trySample')}</button>
+                    )}
+                    {!course.hasSample && (
+                      <button onClick={() => navigate(`/learning/${course.id}`)} className="px-6 py-3 border border-white rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2 w-full md:w-auto justify-center flex-button cursor-pointer">
+                        <Play className="w-5 h-5" />
+                        {t('courseDetail.tryLearning')}
+                      </button>
                     )}
                   </>
                 )}

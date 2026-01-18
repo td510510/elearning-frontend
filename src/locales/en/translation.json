@@ -37,7 +37,9 @@
         "back": "Back",
         "error": "Error",
         "level": "Level",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "previous": "Previous",
+        "next": "Next"
     },
     "auth": {
         "welcomeBack": "Welcome Back",
@@ -78,6 +80,10 @@
         "level": "Level",
         "all": "All",
         "showing": "Showing",
+        "of": "of",
+        "itemsPerPage": "Items per page",
+        "noCourses": "No courses available",
+        "noSearchResults": "No courses found matching your search",
         "noCoursesFound": "No courses found matching your criteria"
     },
     "levels": {
@@ -143,6 +149,7 @@
         "addToCart": "Add to Cart",
         "activateCode": "Activate with Code",
         "trySample": "Try Sample Lesson",
+        "tryLearning": "Try Learning",
         "courseNotFound": "Course not found",
         "aboutCourse": "About This Course",
         "whatYouLearn": "What You'll Learn",
@@ -385,17 +392,23 @@
     },
     "learning": {
         "contentNotFound": "Course content not found",
+        "noLessons": "This course has no lessons yet",
         "lesson": "Lesson",
         "of": "of",
         "previous": "Previous",
         "next": "Next",
         "markComplete": "Mark as Complete",
+        "completionSuccess": "Lesson marked complete!",
         "courseContent": "Course Content",
         "completed": "completed",
         "readingDescription": "This is a reading lesson. In a real application, this would contain the full text content, articles, or documentation for students to read and learn from.",
         "readingNote": "Students can take their time to read through the material, take notes, and proceed at their own pace.",
         "quizDescription": "This is a quiz lesson. Test your knowledge with interactive questions.",
-        "sampleAnswer": "Sample Answer Option"
+        "sampleAnswer": "Sample Answer Option",
+        "videoNotSupported": "Your browser does not support video playback",
+        "videoNotAvailable": "Video is not available for this lesson",
+        "purchasePrompt": "You need to purchase this course to continue",
+        "purchaseRequired": "You need to purchase this course to access this lesson"
     },
     "cart": {
         "emptyTitle": "Your cart is empty",

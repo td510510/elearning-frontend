@@ -40,16 +40,11 @@ export function UserDashboard() {
         setEnrolledCourses(enrolled);
 
         // Fetch all courses for recommendations
-        const allCoursesResponse = await courseApi.getCourses({ limit: 100 }) as { data: Course[] };
+        const allCoursesResponse = await courseApi.getCourses({ per_page: 100 }) as { data: Course[] };
         const notEnrolledCourses = (allCoursesResponse.data || []).filter(
           (course: Course) => !enrolled.some(ec => ec.id === course.id)
         );
         setRecommendedCourses(notEnrolledCourses.slice(0, 3));
-
-        // Fetch certificates
-        // const certificatesResponse = await userApi.getCertificates() as { data: Certificate[] };
-        // setCertificates(certificatesResponse.data || []);
-        // setCertificates([]);
       } catch (err) {
         console.error('Error fetching dashboard data:', err);
         const errorMessage = err instanceof Error ? err.message : 'Failed to load dashboard';
@@ -89,13 +84,6 @@ export function UserDashboard() {
     const percentage = typeof c.completed_percentage === 'number' ? c.completed_percentage : 0;
     return percentage === 100;
   }).length;
-  // const certificatesEarned = certificates.length;
-
-  // Calculate total learning hours from courses
-  // const totalLearningHours = enrolledCourses.reduce((sum, course) => {
-  //   const duration = typeof course.duration === 'number' ? course.duration : 0;
-  //   return sum + duration;
-  // }, 0);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -116,15 +104,6 @@ export function UserDashboard() {
           <p className="text-gray-600 mb-1">{t('dashboard.enrolledCourses')}</p>
           <p className="text-gray-900">{enrolledCourses.length}</p>
         </div>
-        {/* <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Clock className="w-6 h-6 text-purple-600" />
-            </div>
-          </div>
-          <p className="text-gray-600 mb-1">{t('dashboard.learningHours')}</p>
-          <p className="text-gray-900">{totalLearningHours}h</p>
-        </div> */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -172,7 +151,7 @@ export function UserDashboard() {
           <h2 className="text-gray-900">{t('dashboard.recommended')}</h2>
           <button
             onClick={() => navigate('/courses')}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 cursor-pointer"
           >
             {t('dashboard.browseAll')}
             <ArrowRight className="w-4 h-4" />
