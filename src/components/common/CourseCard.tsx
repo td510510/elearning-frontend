@@ -66,7 +66,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           <div className="mb-4">
             <div className="flex justify-between mb-2">
               <span className="text-gray-600">{t('common.progress')}</span>
-              <span className="text-gray-900">{String(course?.completed_percentage)}%</span>
+              <span className="text-gray-900">{String(Math.round(course?.completed_percentage as number))}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
@@ -85,7 +85,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
                 e.stopPropagation();
                 navigate(`/learning/${course.id}`);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
             >
               {t('common.continue')}
             </button>

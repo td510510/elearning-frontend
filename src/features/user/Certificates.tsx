@@ -1,5 +1,6 @@
 import { Award, Download, Share2, Calendar, Linkedin } from 'lucide-react';
 import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '@/services/auth.api';
@@ -31,39 +32,145 @@ export function Certificates() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
-  const handleDownload = (cert: CourseProgress) => {
+  const handleDownload = async (cert: CourseProgress) => {
     const awardee = user?.name || 'User';
-    const doc = new jsPDF();
-
     const title = cert.title || t('certificates.certificateOfCompletion');
     const createdDate = new Date(cert.created_at).toLocaleDateString();
     const completion = `${Math.round(cert.completed_percentage)}%`;
     const verification = `elearning.com/verify/${cert.activated_code}`;
 
-    // Header
-    doc.setFontSize(18);
-    doc.text(t('certificates.certificateOfCompletion'), 105, 25, { align: 'center' });
+    // Create a temporary HTML element with Vietnamese font support
+    const certificateHtml = document.createElement('div');
+    certificateHtml.style.cssText = `
+      width: 1122px;
+      height: 794px;
+      padding: 0;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #667eea;
+      box-sizing: border-box;
+      color: #000000;
+    `;
+    certificateHtml.innerHTML = `
+      <!-- Main certificate container -->
+      <div style="width: 100%; height: 100%; background-color: #ffffff; border: 12px solid #fbbf24; padding: 50px; box-sizing: border-box; position: relative; margin: 0;">
+        
+        <!-- Decorative corners -->
+        <div style="position: absolute; top: 25px; left: 25px; width: 50px; height: 50px; border-top: 4px solid #667eea; border-left: 4px solid #667eea;"></div>
+        <div style="position: absolute; top: 25px; right: 25px; width: 50px; height: 50px; border-top: 4px solid #667eea; border-right: 4px solid #667eea;"></div>
+        <div style="position: absolute; bottom: 25px; left: 25px; width: 50px; height: 50px; border-bottom: 4px solid #667eea; border-left: 4px solid #667eea;"></div>
+        <div style="position: absolute; bottom: 25px; right: 25px; width: 50px; height: 50px; border-bottom: 4px solid #667eea; border-right: 4px solid #667eea;"></div>
+        
+        <!-- Award star -->
+        <div style="text-align: center; margin-bottom: 30px;">
+          <div style="display: inline-block; width: 100px; height: 100px; background-color: #667eea; border-radius: 50%; line-height: 100px; text-align: center;">
+            <span style="font-size: 60px; color: #fbbf24;">★</span>
+          </div>
+        </div>
+        
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 35px;">
+          <h1 style="font-size: 42px; margin: 0 0 20px 0; color: #667eea; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
+            ${t('certificates.certificateOfCompletion')}
+          </h1>
+          <div style="width: 120px; height: 4px; background-color: #fbbf24; margin: 0 auto 25px auto;"></div>
+          <h2 style="font-size: 30px; margin: 0 0 15px 0; color: #1a1a1a; font-weight: 600; line-height: 1.4;">
+            ${title}
+          </h2>
+          <p style="font-size: 20px; margin: 0; color: #666666; font-style: italic;">
+            ${t('certificates.instructor')}: ${cert.instructor || '-'}
+          </p>
+        </div>
+        
+        <!-- Divider -->
+        <div style="text-align: center; margin: 35px 0;">
+          <div style="display: inline-block; width: 50%; height: 2px; background-color: #e0e0e0;"></div>
+        </div>
+        
+        <!-- Body content -->
+        <div style="margin: 40px 0; padding: 35px; background-color: #f8f9fa; border-left: 6px solid #667eea; line-height: 2.5; font-size: 18px; color: #333333;">
+          <p style="margin: 15px 0;"><strong style="color: #667eea;">${t('certificates.awardedTo')}:</strong> <span style="font-weight: 600; color: #1a1a1a;">${awardee}</span></p>
+          <p style="margin: 15px 0;"><strong style="color: #667eea;">${t('certificates.activationCode')}:</strong> ${cert.activated_code}</p>
+          <p style="margin: 15px 0;"><strong style="color: #667eea;">${t('certificates.completed')}:</strong> <span style="background-color: #667eea; color: #ffffff; padding: 6px 16px; border-radius: 6px; font-weight: bold;">${completion}</span></p>
+          <p style="margin: 15px 0;"><strong style="color: #667eea;">${t('certificates.completionDate') || t('certificates.completed')}:</strong> ${createdDate}</p>
+        </div>
+        
+        <!-- Divider -->
+        <div style="text-align: center; margin: 35px 0;">
+          <div style="display: inline-block; width: 50%; height: 2px; background-color: #e0e0e0;"></div>
+        </div>
+        
+        <!-- Footer verification -->
+        <div style="margin-top: 50px; padding: 30px; background-color: #f0f4ff; border-radius: 10px; text-align: center;">
+          <p style="margin: 0 0 10px 0; font-size: 16px; color: #667eea; font-weight: bold;">${t('certificates.uniqueVerificationId')}</p>
+          <p style="margin: 0; font-size: 15px; color: #666666; word-break: break-all;">${t('certificates.verifyCertificate')}: ${verification}</p>
+        </div>
+        
+        <!-- Signature line -->
+        <div style="margin-top: 60px; text-align: center;">
+          <div style="display: inline-block; border-top: 2px solid #333333; padding-top: 12px; font-size: 16px; color: #666666; min-width: 250px;">
+            elearning.com
+          </div>
+        </div>
+      </div>
+    `;
 
-    doc.setFontSize(14);
-    doc.text(title, 105, 40, { align: 'center' });
-    doc.text(`${t('certificates.instructor')}: ${cert.instructor || '-'}`, 105, 50, { align: 'center' });
+    // Append to body temporarily (hidden)
+    certificateHtml.style.position = 'fixed';
+    certificateHtml.style.left = '-9999px';
+    certificateHtml.style.top = '0';
+    document.body.appendChild(certificateHtml);
 
-    // Body
-    doc.setFontSize(12);
-    const startY = 70;
-    doc.text(`${t('certificates.awardedTo')}: ${awardee}`, 20, startY);
-    doc.text(`${t('certificates.activationCode')}: ${cert.activated_code}`, 20, startY + 10);
-    doc.text(`${t('certificates.completed')}: ${completion}`, 20, startY + 20);
-    doc.text(`${t('certificates.completionDate') || t('certificates.completed')}: ${createdDate}`, 20, startY + 30);
+    try {
+      // Convert HTML to canvas with high quality
+      const canvas = await html2canvas(certificateHtml, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#667eea',
+        allowTaint: true
+      });
 
-    // Footer
-    doc.setFontSize(10);
-    doc.text(t('certificates.uniqueVerificationId'), 20, startY + 50);
-    doc.text(`${t('certificates.verifyCertificate')}: ${verification}`, 20, startY + 60);
+      // Validate canvas
+      if (!canvas || canvas.width === 0 || canvas.height === 0) {
+        throw new Error('Canvas generation failed');
+      }
 
-    const safeTitle = String(title || 'certificate').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    const filename = `${safeTitle}_${cert.activated_code || 'certificate'}.pdf`;
-    doc.save(filename);
+      // Create PDF
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'px',
+        format: [1122, 794],
+        compress: true
+      });
+
+      // Add the image to fill the entire PDF page
+      const pdfWidth = doc.internal.pageSize.getWidth();
+      const pdfHeight = doc.internal.pageSize.getHeight();
+
+      // Convert canvas to image
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+
+      // Validate image data
+      if (!imgData || !imgData.startsWith('data:image')) {
+        throw new Error('Invalid image data');
+      }
+
+      // Add image to fill entire page with no margins
+      doc.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+
+      const safeTitle = String(title || 'certificate').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const filename = `${safeTitle}_${cert.activated_code || 'certificate'}.pdf`;
+      doc.save(filename);
+    } catch (error) {
+      console.error('Error generating certificate:', error);
+      alert('Failed to generate certificate. Please try again.');
+    } finally {
+      // Clean up
+      if (document.body.contains(certificateHtml)) {
+        document.body.removeChild(certificateHtml);
+      }
+    }
   };
 
   useEffect(() => {
@@ -175,18 +282,10 @@ export function Certificates() {
                   <div className="flex gap-3">
                     <button
                       onClick={() => handleDownload(cert)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       {t('certificates.downloadCertificate')}
-                    </button>
-                    <button className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                      <Share2 className="w-4 h-4" />
-                      {t('certificates.shareCertificate')}
-                    </button>
-                    <button className="flex items-center justify-center gap-2 px-4 py-2 bg-[#0077b5] text-white rounded-lg hover:bg-[#006097] transition-colors">
-                      <Linkedin className="w-4 h-4" />
-                      {t('certificates.addToLinkedin')}
                     </button>
                   </div>
                 </div>

@@ -153,7 +153,7 @@ export function Profile() {
                     <div className="flex items-center justify-between mt-3">
                       <button
                         onClick={() => navigate(`/learning/${course.course_id}`)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm cursor-pointer"
                       >
                         {t('profile.continueLearning')}
                       </button>
