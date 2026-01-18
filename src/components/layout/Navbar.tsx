@@ -190,7 +190,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
           <div className="flex items-center gap-2">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-2 px-2 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
+              className="flex items-center gap-2 px-2 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap cursor-pointer"
               title="Switch Language"
             >
               <Globe className="w-5 h-5" />
@@ -200,7 +200,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {isLoggedIn && !isAdmin && (
               <Link
                 to="/cart"
-                className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
                 title={t('cart.title')}
               >
                 <ShoppingCart className="w-6 h-6 text-gray-600" />
@@ -215,7 +215,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {isLoggedIn && onLogout && (
               <button
                 onClick={onLogout}
-                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
+                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t('common.logout')}</span>
@@ -225,7 +225,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             {!isLoggedIn && (
               <Link
                 to="/login"
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
               >
                 <User className="w-4 h-4" />
                 <span>{t('common.login')}</span>
@@ -234,7 +234,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
 
             <button
               onClick={handleToggleMobileMenu}
-              className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -254,7 +254,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                   <div key={index}>
                     <button
                       onClick={() => handleMobileExpand(item.label)}
-                      className="w-full flex items-center justify-between px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+                      className="w-full flex items-center justify-between px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50 cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
                         <Icon className="w-5 h-5" />
@@ -270,7 +270,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                             to={child.to!}
                             onClick={handleCloseMobileMenu}
                             className={({ isActive }) =>
-                              `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
+                              `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'} cursor-pointer`
                             }
                           >
                             <child.icon className="w-4 h-4" />
@@ -290,7 +290,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
                   end={item.to === '/admin/dashboard' || item.to === '/dashboard'}
                   onClick={handleCloseMobileMenu}
                   className={({ isActive }) =>
-                    `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`
+                    `w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'} cursor-pointer`
                   }
                 >
                   <Icon className="w-5 h-5" />
@@ -300,7 +300,7 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
             })}
             <button
               onClick={handleSwitchLanguage}
-              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"
+              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50 cursor-pointer"
             >
               <Globe className="w-5 h-5" />
               Switch Language ({i18n.language === 'en' ? 'Tiếng Việt' : 'English'})
