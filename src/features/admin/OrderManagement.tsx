@@ -1,91 +1,386 @@
-import { useState } from 'react';
-import { Search, CheckCircle2, XCircle, Eye } from 'lucide-react';
-import { orders } from '@/data/mockData';
-import { useTranslation } from 'react-i18next';
-import { formatDate } from '@/utils/formatDate';
+import { useEffect, useState } from 'react';
+import { Search, Eye } from 'lucide-react';
+import { toast } from 'sonner';
+import { orderAdminApi } from '@/services/admin.api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+
+interface OrderDetail {
+  id: number;
+  course_id: number;
+  price: number;
+  course?: {
+    id: number;
+    title: string;
+  };
+}
+
+interface Order {
+  id: number;
+  user_id: number;
+  status: 'PENDING' | 'PAID' | 'CANCELLED';
+  total_amount: number;
+  total_courses: number;
+  payment_method: string;
+  created_at: string;
+  updated_at: string;
+  user?: {
+    id: number;
+    name: string;
+    email: string;
+  };
+  details?: OrderDetail[];
+}
 
 export function OrderManagement() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [status, setStatus] = useState<'all' | 'completed' | 'cancelled' | 'refunded' | 'pending'>('all');
-  const { t } = useTranslation();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
 
-  const filteredOrders = orders.filter(order => {
-    const matchesSearch = order.id.toString().includes(searchQuery) ||
-      order.userName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = status === 'all' || order.status === status;
-    return matchesSearch && matchesStatus;
-  });
+  const loadOrders = async () => {
+    try {
+      setLoading(true);
+      const params: Record<string, string | number> = {
+        page,
+        per_page: 10,
+        search: searchTerm,
+      };
+      if (statusFilter !== 'all') {
+        params.status = statusFilter;
+      }
+      const response = await orderAdminApi.getOrders(params);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((response as any).data) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        setOrders((response as any).data);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        setTotalPages((response as any).pagination?.last_page || 1);
+      }
+    } catch (error) {
+      console.error('Error loading orders:', error);
+      toast.error('Failed to load orders');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, [page, statusFilter]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (page === 1) {
+        loadOrders();
+      } else {
+        setPage(1);
+      }
+    }, 500);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  const handleViewDetails = async (orderId: number) => {
+    try {
+      setLoadingDetail(true);
+      const response = await orderAdminApi.getOrderById(orderId);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((response as any).data) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        setSelectedOrder((response as any).data.data);
+        setIsDetailDialogOpen(true);
+      }
+    } catch (error) {
+      console.error('Error loading order details:', error);
+      toast.error('Failed to load order details');
+    } finally {
+      setLoadingDetail(false);
+    }
+  };
+
+  const handleStatusChange = async (orderId: number, newStatus: 'PENDING' | 'PAID' | 'CANCELLED') => {
+    try {
+      await orderAdminApi.updateOrderStatus(orderId, newStatus);
+      toast.success('Order status updated successfully');
+      loadOrders();
+      if (selectedOrder?.id === orderId) {
+        setIsDetailDialogOpen(false);
+        setSelectedOrder(null);
+      }
+    } catch (error: unknown) {
+      console.error('Error updating order status:', error);
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err.response?.data?.message || 'Failed to update order status');
+    }
+  };
+
+  const stats = {
+    total: orders.length,
+    paid: orders.filter((o) => o.status === 'PAID').length,
+    pending: orders.filter((o) => o.status === 'PENDING').length,
+    cancelled: orders.filter((o) => o.status === 'CANCELLED').length,
+    totalRevenue: orders
+      .filter((o) => o.status === 'PAID')
+      .reduce((sum, o) => sum + o.total_amount, 0),
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-gray-900 mb-2">{t('admin.orders.title')}</h1>
-        <p className="text-gray-600">{t('admin.orders.subtitle')}</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Management</h1>
+        <p className="text-gray-600">Manage and track all orders</p>
       </div>
-      <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input type="text" placeholder={t('admin.orders.searchPlaceholder')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+        <div className="bg-white rounded-lg p-4 border border-gray-200">
+          <p className="text-gray-600 mb-1 text-sm">Total Orders</p>
+          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | 'completed' | 'cancelled' | 'refunded' | 'pending')} className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-          <option value="all">{t('admin.orders.allStatuses')}</option>
-          <option value="completed">{t('admin.orders.completed')}</option>
-          <option value="pending">{t('admin.orders.pending')}</option>
-          <option value="cancelled">{t('admin.orders.cancelled')}</option>
-          <option value="refunded">{t('admin.orders.refunded')}</option>
-        </select>
+        <div className="bg-white rounded-lg p-4 border border-gray-200">
+          <p className="text-gray-600 mb-1 text-sm">Paid</p>
+          <p className="text-2xl font-bold text-green-600">{stats.paid}</p>
+        </div>
+        <div className="bg-white rounded-lg p-4 border border-gray-200">
+          <p className="text-gray-600 mb-1 text-sm">Pending</p>
+          <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+        </div>
+        <div className="bg-white rounded-lg p-4 border border-gray-200">
+          <p className="text-gray-600 mb-1 text-sm">Cancelled</p>
+          <p className="text-2xl font-bold text-red-600">{stats.cancelled}</p>
+        </div>
+        <div className="bg-white rounded-lg p-4 border border-gray-200">
+          <p className="text-gray-600 mb-1 text-sm">Total Revenue</p>
+          <p className="text-2xl font-bold text-blue-600">
+            ${stats.totalRevenue.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+          </p>
+        </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-lg p-4 border border-gray-200"><p className="text-gray-600 mb-1">{t('admin.orders.totalOrders')}</p><p className="text-gray-900">{orders.length}</p></div>
-        <div className="bg-white rounded-lg p-4 border border-gray-200"><p className="text-gray-600 mb-1">{t('admin.orders.revenue')}</p><p className="text-gray-900">${orders.reduce((sum, o) => sum + o.total, 0).toFixed(2)}</p></div>
-        <div className="bg-white rounded-lg p-4 border border-gray-200"><p className="text-gray-600 mb-1">{t('admin.orders.completed')}</p><p className="text-gray-900">{orders.filter(o => o.status === 'completed').length}</p></div>
-        <div className="bg-white rounded-lg p-4 border border-gray-200"><p className="text-gray-600 mb-1">{t('admin.orders.cancelled')}</p><p className="text-gray-900">{orders.filter(o => o.status === 'cancelled').length}</p></div>
+
+      {/* Filters */}
+      <div className="flex gap-4 items-center mb-6">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <Input
+            type="text"
+            placeholder="Search by customer name or email..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="PENDING">Pending</SelectItem>
+            <SelectItem value="PAID">Paid</SelectItem>
+            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
+
+      {/* Orders Table */}
+      {loading ? (
+        <div className="space-y-4">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-16 rounded-lg" />
+          ))}
+        </div>
+      ) : (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.order')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.customer')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.items')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.total')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.status')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.date')}</th>
-                <th className="px-6 py-3 text-left text-gray-600">{t('admin.orders.table.actions')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Order ID</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Customer</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Courses</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Amount</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Payment</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Status</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Date</th>
+                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filteredOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4"><span className="text-gray-900">#{order.id}</span></td>
-                  <td className="px-6 py-4"><span className="text-gray-700">{order.userName}</span></td>
-                  <td className="px-6 py-4"><span className="text-gray-700">{order.courses.length}</span></td>
-                  <td className="px-6 py-4"><span className="text-gray-700">${order.total.toFixed(2)}</span></td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full ${order.status === 'completed' ? 'bg-green-50 text-green-600' : order.status === 'pending' ? 'bg-yellow-50 text-yellow-600' : 'bg-red-50 text-red-600'}`}>
-                      {t(`admin.orders.${order.status}`)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4"><span className="text-gray-700">{formatDate(order.orderDate)}</span></td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Mark Completed"><CheckCircle2 className="w-4 h-4 text-green-600" /></button>
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Mark Failed"><XCircle className="w-4 h-4 text-red-600" /></button>
-                    </div>
+            <tbody>
+              {orders.length > 0 ? (
+                orders.map((order) => (
+                  <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-4 px-6 text-sm font-medium text-gray-900">#{order.id}</td>
+                    <td className="py-4 px-6">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{order.user?.name}</p>
+                        <p className="text-sm text-gray-500">{order.user?.email}</p>
+                      </div>
+                    </td>
+                    <td className="py-4 px-6 text-sm text-gray-600">{order.total_courses}</td>
+                    <td className="py-4 px-6 text-sm font-semibold text-gray-900">
+                      ${order.total_amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                    </td>
+                    <td className="py-4 px-6 text-sm text-gray-600">{order.payment_method}</td>
+                    <td className="py-4 px-6 text-sm">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${order.status === 'PAID'
+                            ? 'bg-green-100 text-green-800'
+                            : order.status === 'PENDING'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                      >
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="py-4 px-6 text-sm text-gray-600">
+                      {new Date(order.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="py-4 px-6 text-sm text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleViewDetails(order.id)}
+                          disabled={loadingDetail}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Select
+                          value={order.status}
+                          onValueChange={(value: 'PENDING' | 'PAID' | 'CANCELLED') =>
+                            handleStatusChange(order.id, value)
+                          }
+                        >
+                          <SelectTrigger className="h-8 w-32">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="PENDING">Pending</SelectItem>
+                            <SelectItem value="PAID">Paid</SelectItem>
+                            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-gray-500">
+                    No orders found
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
-      </div>
-      {filteredOrders.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-          <p className="text-gray-600">{t('admin.orders.noOrders')}</p>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2 mt-6">
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+            Previous
+          </Button>
+          <span className="flex items-center px-4 text-sm text-gray-600">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            disabled={page === totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Next
+          </Button>
         </div>
       )}
+
+      {/* Order Details Dialog */}
+      <Dialog open={isDetailDialogOpen} onOpenChange={setIsDetailDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Order Details - #{selectedOrder?.id}</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Customer</p>
+                  <p className="text-sm text-gray-900">{selectedOrder.user?.name}</p>
+                  <p className="text-sm text-gray-500">{selectedOrder.user?.email}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Payment Method</p>
+                  <p className="text-sm text-gray-900">{selectedOrder.payment_method}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Status</p>
+                  <span
+                    className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${selectedOrder.status === 'PAID'
+                        ? 'bg-green-100 text-green-800'
+                        : selectedOrder.status === 'PENDING'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
+                      }`}
+                  >
+                    {selectedOrder.status}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Total Amount</p>
+                  <p className="text-lg font-bold text-gray-900">
+                    ${selectedOrder.total_amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Courses ({selectedOrder.total_courses})</p>
+                <div className="space-y-2">
+                  {selectedOrder.details?.map((detail) => (
+                    <div key={detail.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm text-gray-900">{detail.course?.title || `Course ${detail.course_id}`}</span>
+                      <span className="text-sm font-semibold text-gray-900">
+                        ${detail.price.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Created At</p>
+                  <p className="text-sm text-gray-900">{new Date(selectedOrder.created_at).toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Updated At</p>
+                  <p className="text-sm text-gray-900">{new Date(selectedOrder.updated_at).toLocaleString()}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
