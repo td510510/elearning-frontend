@@ -18,7 +18,6 @@ import { CourseManagement } from '@/features/admin/CourseManagement';
 import { UserManagement } from '@/features/admin/UserManagement';
 import { CategoryManagement } from '@/features/admin/CategoryManagement';
 import { LectureManagement } from '@/features/admin/LectureManagement';
-import { VideoManagement } from '@/features/admin/VideoManagement';
 import { OrderManagement } from '@/features/admin/OrderManagement';
 import { ProtectedLayout } from '@/components/layout/ProtectedLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
@@ -81,7 +80,6 @@ export default function App() {
         <Route path="users" element={<UserManagement />} />
         <Route path="categories" element={<CategoryManagement />} />
         <Route path="lectures" element={<LectureManagement />} />
-        <Route path="videos" element={<VideoManagement />} />
         <Route path="orders" element={<OrderManagement />} />
       </Route>
 

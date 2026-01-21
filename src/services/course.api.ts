@@ -8,6 +8,11 @@ export interface CourseData {
 
 export const courseApi = {
   /**
+   * Get all categories
+   */
+  getCategories: () => api.get('/categories'),
+
+  /**
    * Get all courses with pagination and filtering
    */
   getCourses: (params?: {

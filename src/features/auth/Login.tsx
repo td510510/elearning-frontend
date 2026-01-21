@@ -61,7 +61,7 @@ export function Login({ onLogin }: LoginProps) {
 
           <button
             onClick={toggleLanguage}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white/50 hover:bg-white rounded-full text-gray-700 transition-colors shadow-sm text-sm"
+            className="inline-flex items-center gap-2 px-3 py-2 bg-white/50 hover:bg-white rounded-full text-gray-700 transition-colors shadow-sm text-sm cursor-pointer"
           >
             <Globe className="w-4 h-4" />
             <span>{i18n.language === 'en' ? 'Tiếng Việt' : 'English'}</span>
@@ -98,7 +98,7 @@ export function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -114,13 +114,13 @@ export function Login({ onLogin }: LoginProps) {
                 />
                 <span className="text-gray-700">{t('common.rememberMe')}</span>
               </label>
-              <button type="button" className="text-blue-600 hover:text-blue-700">
+              <button type="button" className="text-blue-600 hover:text-blue-700 cursor-pointer">
                 {t('common.forgotPassword')}
               </button>
             </div>
             <button
               type="submit"
-              className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
             >
               {t('common.signIn')}
             </button>
@@ -130,7 +130,7 @@ export function Login({ onLogin }: LoginProps) {
               {t('common.noAccount')}{' '}
               <button
                 onClick={() => navigate('/register')}
-                className="text-blue-600 hover:text-blue-700"
+                className="text-blue-600 hover:text-blue-700 cursor-pointer"
               >
                 {t('common.signUp')}
               </button>

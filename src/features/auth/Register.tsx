@@ -102,7 +102,7 @@ export function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -133,18 +133,18 @@ export function Register() {
               />
               <span className="text-gray-700">
                 {t('auth.agreeToTerms')}{' '}
-                <a href="#" className="text-blue-600 hover:text-blue-700">
+                <a href="#" className="text-blue-600 hover:text-blue-700 cursor-pointer">
                   {t('auth.termsOfService')}
                 </a>{' '}
                 {t('auth.and')}{' '}
-                <a href="#" className="text-blue-600 hover:text-blue-700">
+                <a href="#" className="text-blue-600 hover:text-blue-700 cursor-pointer">
                   {t('auth.privacyPolicy')}
                 </a>
               </span>
             </label>
             <button
               type="submit"
-              className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
             >
               {t('auth.createAccount')}
             </button>
@@ -154,7 +154,7 @@ export function Register() {
               {t('auth.alreadyHaveAccount')}{' '}
               <button
                 onClick={() => navigate('/login')}
-                className="text-blue-600 hover:text-blue-700"
+                className="text-blue-600 hover:text-blue-700 cursor-pointer"
               >
                 {t('common.signIn')}
               </button>

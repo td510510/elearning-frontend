@@ -27,7 +27,7 @@ export interface Course extends CourseData {
     name: string;
   };
   level: 'Beginner' | 'Intermediate' | 'Advanced';
-  duration: string;
+  duration: number;
   lessons: number;
   enrolled: number;
   rating: number;

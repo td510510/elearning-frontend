@@ -83,7 +83,6 @@ export function Navbar({ isAdmin = false, onToggleUserMode, onLogout, isLoggedIn
         { to: '/admin/courses', label: t('common.courses'), icon: BookOpen },
         { to: '/admin/categories', label: t('common.categories'), icon: LayoutDashboard },
         { to: '/admin/lectures', label: t('common.lectures'), icon: BookOpen },
-        { to: '/admin/videos', label: t('common.videos'), icon: BookOpen },
       ]
     },
     { to: '/admin/users', label: t('common.users'), icon: User },

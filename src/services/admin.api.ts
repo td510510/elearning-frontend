@@ -1,27 +1,94 @@
 import { api } from './api';
 
-// Admin API endpoints
-export const adminApi = {
+// ==================== DASHBOARD ====================
+export const dashboardApi = {
   /**
    * Get dashboard statistics
    */
-  getDashboardStats: () => api.get('/admin/dashboard/stats'),
+  getStatistics: () => api.get('/admin/dashboard/statistics'),
 
   /**
-   * Get revenue data
+   * Get course popularity
    */
-  getRevenueData: (params?: Record<string, string | number | boolean>) =>
-    api.get('/admin/dashboard/revenue', { params }),
+  getCoursePopularity: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/course-popularity', { params }),
 
   /**
-   * Get user statistics
+   * Get revenue trend
    */
-  getUserStats: () => api.get('/admin/dashboard/users'),
+  getRevenueTrend: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/revenue-trend', { params }),
 
   /**
-   * Get category management data
+   * Get user growth
    */
-  getCategories: (params?: Record<string, string | number | boolean>) => api.get('/admin/categories', { params }),
+  getUserGrowth: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/user-growth', { params }),
+
+  /**
+   * Get category distribution
+   */
+  getCategoryDistribution: () => api.get('/admin/dashboard/category-distribution'),
+
+  /**
+   * Get recent orders
+   */
+  getRecentOrders: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/recent-orders', { params }),
+
+  /**
+   * Get top students
+   */
+  getTopStudents: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/top-students', { params }),
+
+  /**
+   * Get comprehensive analytics
+   */
+  getAnalytics: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/analytics', { params }),
+
+  /**
+   * Get KPI metrics
+   */
+  getKPIMetrics: () => api.get('/admin/dashboard/kpi-metrics'),
+
+  /**
+   * Get learner progress analytics
+   */
+  getLearnerProgress: () => api.get('/admin/dashboard/learner-progress'),
+
+  /**
+   * Get cohort analysis
+   */
+  getCohortAnalysis: () => api.get('/admin/dashboard/cohort-analysis'),
+
+  /**
+   * Get comparison analytics
+   */
+  getComparisonAnalytics: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/comparison', { params }),
+
+  /**
+   * Get segment analytics
+   */
+  getSegmentAnalytics: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/dashboard/segment', { params }),
+};
+
+// ==================== CATEGORIES ====================
+export const categoryApi = {
+  /**
+   * Get all categories with pagination
+   */
+  getCategories: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/categories', { params }),
+
+  /**
+   * Get category by ID
+   */
+  getCategoryById: (categoryId: string | number) =>
+    api.get(`/admin/categories/${categoryId}`),
 
   /**
    * Create category
@@ -32,70 +99,155 @@ export const adminApi = {
   /**
    * Update category
    */
-  updateCategory: (categoryId: string, categoryData: Record<string, unknown>) =>
+  updateCategory: (categoryId: string | number, categoryData: Record<string, unknown>) =>
     api.put(`/admin/categories/${categoryId}`, categoryData),
 
   /**
    * Delete category
    */
-  deleteCategory: (categoryId: string) =>
+  deleteCategory: (categoryId: string | number) =>
     api.delete(`/admin/categories/${categoryId}`),
+};
+
+// ==================== USERS ====================
+export const userApi = {
+  /**
+   * Get all users with pagination
+   */
+  getUsers: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/users', { params }),
 
   /**
-   * Get all lectures
+   * Get user by ID
    */
-  getLectures: (params?: Record<string, string | number | boolean>) => api.get('/admin/lectures', { params }),
+  getUserById: (userId: string | number) =>
+    api.get(`/admin/users/${userId}`),
 
   /**
-   * Get lecture by ID
+   * Update user
    */
-  getLectureById: (lectureId: string) =>
-    api.get(`/admin/lectures/${lectureId}`),
+  updateUser: (userId: string | number, userData: Record<string, unknown>) =>
+    api.put(`/admin/users/${userId}`, userData),
 
   /**
-   * Create lecture
+   * Ban/unban user
    */
-  createLecture: (lectureData: Record<string, unknown>) =>
-    api.post('/admin/lectures', lectureData),
+  updateUserStatus: (userId: string | number, status: 'ACTIVE' | 'BANNED') =>
+    api.put(`/admin/users/${userId}/status`, { status }),
 
   /**
-   * Update lecture
+   * Delete user
    */
-  updateLecture: (lectureId: string, lectureData: Record<string, unknown>) =>
-    api.put(`/admin/lectures/${lectureId}`, lectureData),
+  deleteUser: (userId: string | number) =>
+    api.delete(`/admin/users/${userId}`),
+};
+
+// ==================== LESSONS ====================
+export const lessonApi = {
+  /**
+   * Get all lessons with pagination
+   */
+  getLessons: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/lessons', { params }),
 
   /**
-   * Delete lecture
+   * Get lesson by ID
    */
-  deleteLecture: (lectureId: string) =>
-    api.delete(`/admin/lectures/${lectureId}`),
+  getLessonById: (lessonId: string | number) =>
+    api.get(`/admin/lessons/${lessonId}`),
 
   /**
-   * Get all videos
+   * Create lesson
    */
-  getVideos: (params?: Record<string, string | number | boolean>) => api.get('/admin/videos', { params }),
+  createLesson: (lessonData: Record<string, unknown>) =>
+    api.post('/admin/lessons', lessonData),
 
   /**
-   * Upload video
+   * Update lesson
    */
-  uploadVideo: (file: File, metadata?: Record<string, unknown>) => {
-    const formData = new FormData();
-    formData.append('video', file);
-    if (metadata) {
-      formData.append('metadata', JSON.stringify(metadata));
-    }
-    return api.post('/admin/videos/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-  },
+  updateLesson: (lessonId: string | number, lessonData: Record<string, unknown>) =>
+    api.put(`/admin/lessons/${lessonId}`, lessonData),
 
   /**
-   * Delete video
+   * Delete lesson
    */
-  deleteVideo: (videoId: string) =>
-    api.delete(`/admin/videos/${videoId}`),
+  deleteLesson: (lessonId: string | number) =>
+    api.delete(`/admin/lessons/${lessonId}`),
+};
+
+// ==================== COURSES ====================
+export const courseAdminApi = {
+  /**
+   * Get all courses (admin view - includes inactive)
+   */
+  getCourses: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/courses', { params }),
+
+  /**
+   * Create course
+   */
+  createCourse: (courseData: Record<string, unknown>) =>
+    api.post('/admin/courses', courseData),
+
+  /**
+   * Update course
+   */
+  updateCourse: (courseId: string | number, courseData: Record<string, unknown>) =>
+    api.put(`/admin/courses/${courseId}`, courseData),
+
+  /**
+   * Delete course
+   */
+  deleteCourse: (courseId: string | number) =>
+    api.delete(`/admin/courses/${courseId}`),
+};
+
+// ==================== ORDERS ====================
+export const orderAdminApi = {
+  /**
+   * Get all orders (admin view)
+   */
+  getOrders: (params?: Record<string, string | number | boolean>) =>
+    api.get('/admin/orders', { params }),
+
+  /**
+   * Get order by ID
+   */
+  getOrderById: (orderId: string | number) =>
+    api.get(`/admin/orders/${orderId}`),
+
+  /**
+   * Update order status
+   */
+  updateOrderStatus: (orderId: string | number, status: 'PENDING' | 'PAID' | 'CANCELLED') =>
+    api.put(`/admin/orders/${orderId}/status`, { status }),
+};
+
+// ==================== Legacy exports for backward compatibility ====================
+export const adminApi = {
+  // Dashboard
+  getDashboardStats: () => dashboardApi.getStatistics(),
+  getRevenueData: (params?: Record<string, string | number | boolean>) =>
+    dashboardApi.getRevenueTrend(params),
+  getUserStats: () => dashboardApi.getStatistics(),
+
+  // Categories
+  getCategories: (params?: Record<string, string | number | boolean>) =>
+    categoryApi.getCategories(params),
+  createCategory: (data: Record<string, unknown>) =>
+    categoryApi.createCategory(data),
+  updateCategory: (id: string, data: Record<string, unknown>) =>
+    categoryApi.updateCategory(id, data),
+  deleteCategory: (id: string) => categoryApi.deleteCategory(id),
+
+  // Lectures
+  getLectures: (params?: Record<string, string | number | boolean>) =>
+    lessonApi.getLessons(params),
+  getLectureById: (id: string) => lessonApi.getLessonById(id),
+  createLecture: (data: Record<string, unknown>) => lessonApi.createLesson(data),
+  updateLecture: (id: string, data: Record<string, unknown>) =>
+    lessonApi.updateLesson(id, data),
+  deleteLecture: (id: string) => lessonApi.deleteLesson(id),
 
   /**
    * Get system logs
