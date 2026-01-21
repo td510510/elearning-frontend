@@ -1,27 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { courseAdminApi, categoryApi } from '@/services/admin.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -61,9 +45,11 @@ interface CourseFormData {
   instructor: string;
   status: 'ACTIVE' | 'INACTIVE' | 'PREMIERE';
   image_url?: string;
+  [key: string]: unknown;
 }
 
 export function CourseManagement() {
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,9 +174,11 @@ export function CourseManagement() {
       if (editingCourse) {
         await courseAdminApi.updateCourse(editingCourse.id, formData);
         toast.success('Course updated successfully');
+        alert('Cập nhật khóa học thành công');
       } else {
         await courseAdminApi.createCourse(formData);
         toast.success('Course created successfully');
+        alert('Tạo khóa học thành công');
       }
       setIsDialogOpen(false);
       loadCourses();
@@ -207,6 +195,7 @@ export function CourseManagement() {
     try {
       await courseAdminApi.deleteCourse(deletingCourse.id);
       toast.success('Course deleted successfully');
+      alert('Xóa khóa học thành công');
       setIsDeleteDialogOpen(false);
       loadCourses();
     } catch (error: unknown) {
@@ -219,8 +208,8 @@ export function CourseManagement() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Course Management</h1>
-        <p className="text-gray-600">Manage all courses (including inactive)</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('adminPages.courseManagement.title')}</h1>
+        <p className="text-gray-600">{t('adminPages.courseManagement.subtitle')}</p>
       </div>
 
       <div className="flex gap-4 items-center mb-6 flex-wrap">
@@ -228,7 +217,7 @@ export function CourseManagement() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <Input
             type="text"
-            placeholder="Search courses..."
+            placeholder={t('adminPages.courseManagement.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -236,21 +225,21 @@ export function CourseManagement() {
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={t('adminPages.courseManagement.allStatus')} />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="ACTIVE">Active</SelectItem>
-            <SelectItem value="INACTIVE">Inactive</SelectItem>
-            <SelectItem value="PREMIERE">Premiere</SelectItem>
+          <SelectContent className="p-2 bg-white cursor-pointer">
+            <SelectItem value="all">{t('adminPages.courseManagement.allStatus')}</SelectItem>
+            <SelectItem value="ACTIVE">{t('adminPages.courseManagement.status.active')}</SelectItem>
+            <SelectItem value="INACTIVE">{t('adminPages.courseManagement.status.inactive')}</SelectItem>
+            <SelectItem value="PREMIERE">{t('adminPages.courseManagement.status.premiere')}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Category" />
+          <SelectTrigger className="w-48 bg-white">
+            <SelectValue placeholder={t('adminPages.courseManagement.allCategories')} />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
+          <SelectContent className="bg-white p-2 cursor-pointer">
+            <SelectItem value="all" className="bg-white">{t('adminPages.courseManagement.allCategories')}</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id.toString()}>
                 {category.name}
@@ -258,9 +247,9 @@ export function CourseManagement() {
             ))}
           </SelectContent>
         </Select>
-        <Button onClick={() => handleOpenDialog()}>
+        <Button onClick={() => handleOpenDialog()} className="cursor-pointer">
           <Plus className="w-4 h-4 mr-2" />
-          Add Course
+          {t('adminPages.courseManagement.addCourse')}
         </Button>
       </div>
 
@@ -275,13 +264,13 @@ export function CourseManagement() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Code</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Title</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Category</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Instructor</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Price</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Status</th>
-                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">Actions</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.code')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.title')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.category')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.instructor')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.price')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.status')}</th>
+                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.courseManagement.table.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -293,18 +282,18 @@ export function CourseManagement() {
                     <td className="py-4 px-6 text-sm text-gray-600">{course.category?.name}</td>
                     <td className="py-4 px-6 text-sm text-gray-600">{course.instructor}</td>
                     <td className="py-4 px-6 text-sm font-semibold text-gray-900">
-                      ${course.price.toLocaleString()}
+                      {course.price.toLocaleString()} VND
                     </td>
                     <td className="py-4 px-6 text-sm">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium ${course.status === 'ACTIVE'
-                            ? 'bg-green-100 text-green-800'
-                            : course.status === 'PREMIERE'
-                              ? 'bg-purple-100 text-purple-800'
-                              : 'bg-gray-100 text-gray-800'
+                          ? 'bg-green-100 text-green-800'
+                          : course.status === 'PREMIERE'
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-gray-100 text-gray-800'
                           }`}
                       >
-                        {course.status}
+                        {t(`adminPages.courseManagement.status.${course.status.toLowerCase()}`)}
                       </span>
                     </td>
                     <td className="py-4 px-6 text-sm text-right">
@@ -313,6 +302,7 @@ export function CourseManagement() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenDialog(course)}
+                          className="cursor-pointer"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
@@ -323,6 +313,7 @@ export function CourseManagement() {
                             setDeletingCourse(course);
                             setIsDeleteDialogOpen(true);
                           }}
+                          className="cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </Button>
@@ -333,7 +324,7 @@ export function CourseManagement() {
               ) : (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-gray-500">
-                    No courses found
+                    {t('adminPages.courseManagement.noCourses')}
                   </td>
                 </tr>
               )}
@@ -344,145 +335,158 @@ export function CourseManagement() {
 
       {totalPages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
-          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-            Previous
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="cursor-pointer">
+            {t('adminPages.courseManagement.previous')}
           </Button>
           <span className="flex items-center px-4 text-sm text-gray-600">
-            Page {page} of {totalPages}
+            {t('common.page')} {page} {t('common.of')} {totalPages}
           </span>
           <Button
             variant="outline"
             disabled={page === totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="cursor-pointer"
           >
-            Next
+            {t('adminPages.courseManagement.next')}
           </Button>
         </div>
       )}
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingCourse ? 'Edit Course' : 'Add Course'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <Select
-                  value={formData.category_id.toString()}
-                  onValueChange={(value) => setFormData({ ...formData, category_id: parseInt(value) })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+      {/* Course Form Modal */}
+      {isDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                {editingCourse ? t('adminPages.courseManagement.modal.editTitle') : t('adminPages.courseManagement.modal.addTitle')}
+              </h2>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.category')} *</label>
+                  <Select
+                    value={formData.category_id.toString()}
+                    onValueChange={(value) => setFormData({ ...formData, category_id: parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white p-2 cursor-pointer">
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id.toString()}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.status')}</label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value: 'ACTIVE' | 'INACTIVE' | 'PREMIERE') =>
+                      setFormData({ ...formData, status: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white p-2 cursor-pointer">
+                      <SelectItem value="ACTIVE">{t('adminPages.courseManagement.status.active')}</SelectItem>
+                      <SelectItem value="INACTIVE">{t('adminPages.courseManagement.status.inactive')}</SelectItem>
+                      <SelectItem value="PREMIERE">{t('adminPages.courseManagement.status.premiere')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <Select
-                  value={formData.status}
-                  onValueChange={(value: 'ACTIVE' | 'INACTIVE' | 'PREMIERE') =>
-                    setFormData({ ...formData, status: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="INACTIVE">Inactive</SelectItem>
-                    <SelectItem value="PREMIERE">Premiere</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-              <Input
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Course title"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Course description"
-                rows={4}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Code *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.title')} *</label>
                 <Input
-                  value={formData.code}
-                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                  placeholder="COURSE001"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder={t('adminPages.courseManagement.modal.title')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Price *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.description')} *</label>
+                <Textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder={t('adminPages.courseManagement.modal.description')}
+                  rows={4}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.code')} *</label>
+                  <Input
+                    value={formData.code}
+                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                    placeholder="COURSE001"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.price')} *</label>
+                  <Input
+                    type="number"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
+                    min={0}
+                    step={0.01}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.instructor')} *</label>
                 <Input
-                  type="number"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
-                  min={0}
-                  step={0.01}
+                  value={formData.instructor}
+                  onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
+                  placeholder={t('adminPages.courseManagement.modal.instructor')}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.courseManagement.modal.imageUrl')}</label>
+                <Input
+                  value={formData.image_url}
+                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  placeholder="https://..."
                 />
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Instructor *</label>
-              <Input
-                value={formData.instructor}
-                onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
-                placeholder="Instructor name"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-              <Input
-                value={formData.image_url}
-                onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                placeholder="https://..."
-              />
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="cursor-pointer">
+                {t('adminPages.courseManagement.modal.cancel')}
+              </Button>
+              <Button onClick={handleSubmit} className="cursor-pointer">{editingCourse ? t('adminPages.courseManagement.modal.update') : t('adminPages.courseManagement.modal.create')}</Button>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit}>{editingCourse ? 'Update' : 'Create'}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
 
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the course "{deletingCourse?.title}". This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Delete Confirmation Modal */}
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-sm w-full">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">{t('adminPages.courseManagement.modal.deleteConfirm')}</h2>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600">
+                {t('adminPages.courseManagement.modal.deleteWarning', { title: deletingCourse?.title })}
+              </p>
+            </div>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} className="cursor-pointer">
+                {t('adminPages.courseManagement.modal.cancel')}
+              </Button>
+              <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                {t('adminPages.courseManagement.modal.delete')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

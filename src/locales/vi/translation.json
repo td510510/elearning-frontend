@@ -39,7 +39,9 @@
         "level": "Trình độ",
         "loading": "Đang tải...",
         "previous": "Trước",
-        "next": "Tiếp"
+        "next": "Tiếp",
+        "page": "Trang",
+        "of": "trên"
     },
     "auth": {
         "welcomeBack": "Chào mừng trở lại",
@@ -196,6 +198,61 @@
         "dashboard": {
             "title": "Bảng điều khiển quản trị",
             "subtitle": "Giám sát và quản lý nền tảng e-learning của bạn",
+            "pageTitle": "Bảng điều khiển",
+            "pageSubtitle": "Chào mừng bạn quay lại! Đây là tổng quan hoạt động.",
+            "kpi": {
+                "totalUsers": "Tổng người dùng",
+                "totalCourses": "Tổng khóa học",
+                "totalOrders": "Tổng đơn hàng",
+                "totalRevenue": "Tổng doanh thu",
+                "avgOrderValue": "Giá trị đơn trung bình"
+            },
+            "labels": {
+                "thisMonth": "{{count}} trong tháng này",
+                "thisMonthAmount": "{{value}} trong tháng này",
+                "categoriesCount": "{{count}} danh mục",
+                "paidOrders": "{{count}} đã thanh toán",
+                "studentsPerCourse": "{{count}} học viên/khóa",
+                "coursesCount": "{{count}} khóa học"
+            },
+            "tabs": {
+                "revenue": "Xu hướng doanh thu",
+                "users": "Tăng trưởng người dùng",
+                "categories": "Danh mục",
+                "courses": "Khóa học nổi bật",
+                "orders": "Trạng thái đơn hàng"
+            },
+            "charts": {
+                "revenueTitle": "Xu hướng doanh thu (12 tháng gần nhất)",
+                "userGrowthTitle": "Tăng trưởng người dùng (30 ngày gần nhất)",
+                "categoryTitle": "Phân bổ danh mục",
+                "popularCoursesTitle": "8 khóa học phổ biến nhất",
+                "orderStatusTitle": "Phân bổ trạng thái đơn hàng",
+                "month": "Tháng",
+                "revenue": "Doanh thu (VND)",
+                "orders": "Đơn hàng",
+                "date": "Ngày",
+                "newUsers": "Người dùng mới",
+                "category": "Danh mục",
+                "courses": "Khóa học",
+                "course": "Khóa học",
+                "enrollments": "Lượt ghi danh",
+                "status": "Trạng thái"
+            },
+            "sections": {
+                "recentOrders": "Đơn hàng gần đây",
+                "topStudents": "Học viên nổi bật"
+            },
+            "status": {
+                "paid": "Đã thanh toán",
+                "pending": "Chờ xử lý",
+                "cancelled": "Đã hủy"
+            },
+            "empty": {
+                "noData": "Chưa có dữ liệu",
+                "noOrders": "Chưa có đơn hàng",
+                "noStudents": "Chưa có học viên"
+            },
             "totalStudents": "Tổng học viên",
             "totalCourses": "Tổng khóa học",
             "totalRevenue": "Tổng doanh thu",
@@ -504,5 +561,198 @@
         "faqAnswer2": "Đôi khi email có thể vào thư mục spam, hãy kiểm tra ở đó",
         "faqQuestion3": "Liên hệ với hỗ trợ",
         "faqAnswer3": "Nếu bạn vẫn không tìm thấy, vui lòng liên hệ đội hỗ trợ của chúng tôi"
+    },
+    "adminPages": {
+        "courseManagement": {
+            "title": "Quản lý khóa học",
+            "subtitle": "Quản lý tất cả các khóa học (bao gồm không hoạt động)",
+            "searchPlaceholder": "Tìm kiếm khóa học...",
+            "addCourse": "Thêm khóa học",
+            "allStatus": "Tất cả trạng thái",
+            "allCategories": "Tất cả danh mục",
+            "previous": "Trước",
+            "next": "Tiếp theo",
+            "table": {
+                "code": "Mã",
+                "title": "Tiêu đề",
+                "category": "Danh mục",
+                "instructor": "Giảng viên",
+                "price": "Giá",
+                "status": "Trạng thái",
+                "actions": "Thao tác"
+            },
+            "noCourses": "Không tìm thấy khóa học nào",
+            "modal": {
+                "addTitle": "Thêm khóa học",
+                "editTitle": "Sửa khóa học",
+                "category": "Danh mục",
+                "status": "Trạng thái",
+                "title": "Tiêu đề",
+                "description": "Mô tả",
+                "code": "Mã",
+                "price": "Giá",
+                "instructor": "Giảng viên",
+                "imageUrl": "Đường dẫn ảnh",
+                "cancel": "Hủy",
+                "create": "Tạo",
+                "update": "Cập nhật",
+                "deleteConfirm": "Bạn có chắc chắn không?",
+                "deleteWarning": "Điều này sẽ xóa vĩnh viễn khóa học \"{{title}}\". Hành động này không thể được hoàn tác.",
+                "delete": "Xóa"
+            },
+            "status": {
+                "active": "Hoạt động",
+                "inactive": "Không hoạt động",
+                "premiere": "Premiere"
+            }
+        },
+        "categoryManagement": {
+            "title": "Quản lý danh mục",
+            "subtitle": "Quản lý các danh mục khóa học",
+            "searchPlaceholder": "Tìm kiếm danh mục...",
+            "addCategory": "Thêm danh mục",
+            "previous": "Trước",
+            "next": "Tiếp theo",
+            "table": {
+                "id": "ID",
+                "name": "Tên",
+                "code": "Mã",
+                "courses": "Khóa học",
+                "actions": "Thao tác"
+            },
+            "noCategories": "Không tìm thấy danh mục nào",
+            "modal": {
+                "addTitle": "Thêm danh mục",
+                "editTitle": "Sửa danh mục",
+                "name": "Tên",
+                "nameRequired": "Tên là bắt buộc",
+                "code": "Mã",
+                "codeRequired": "Mã là bắt buộc",
+                "cancel": "Hủy",
+                "create": "Tạo",
+                "update": "Cập nhật",
+                "deleteConfirm": "Bạn có chắc chắn không?",
+                "deleteWarning": "Điều này sẽ xóa vĩnh viễn danh mục \"{{name}}\". Hành động này không thể được hoàn tác.",
+                "delete": "Xóa"
+            }
+        },
+        "lectureManagement": {
+            "title": "Quản lý bài giảng",
+            "subtitle": "Quản lý tất cả các bài giảng và tiết học",
+            "searchPlaceholder": "Tìm kiếm bài giảng...",
+            "addLecture": "Thêm bài giảng",
+            "allCourses": "Tất cả khóa học",
+            "previous": "Trước",
+            "next": "Tiếp theo",
+            "table": {
+                "chapter": "Chương",
+                "title": "Tiêu đề",
+                "course": "Khóa học",
+                "videoUrl": "Đường dẫn video",
+                "trial": "Dùng thử",
+                "actions": "Thao tác"
+            },
+            "noLessons": "Không tìm thấy bài giảng nào",
+            "freeTrial": "Dùng thử",
+            "premium": "Nâng cao",
+            "modal": {
+                "addTitle": "Thêm bài giảng",
+                "editTitle": "Sửa bài giảng",
+                "course": "Khóa học",
+                "title": "Tiêu đề",
+                "description": "Mô tả",
+                "videoLink": "Đường dẫn video",
+                "materialLink": "Đường dẫn tài liệu",
+                "chapter": "Chương",
+                "duration": "Thời lượng (h)",
+                "freeTrial": "Bài học dùng thử miễn phí",
+                "cancel": "Hủy",
+                "create": "Tạo",
+                "update": "Cập nhật"
+            }
+        },
+        "userManagement": {
+            "title": "Quản lý người dùng",
+            "subtitle": "Quản lý hệ thống người dùng và quyền của họ",
+            "searchPlaceholder": "Tìm kiếm người dùng theo tên hoặc email...",
+            "allRoles": "Tất cả vai trò",
+            "stats": {
+                "totalUsers": "Tổng người dùng",
+                "students": "Học viên",
+                "admins": "Quản trị viên",
+                "active": "Hoạt động"
+            },
+            "previous": "Trước",
+            "next": "Tiếp theo",
+            "table": {
+                "id": "ID",
+                "user": "Người dùng",
+                "role": "Vai trò",
+                "orders": "Đơn hàng",
+                "status": "Trạng thái",
+                "joined": "Tham gia",
+                "actions": "Thao tác"
+            },
+            "roles": {
+                "user": "Người dùng",
+                "admin": "Quản trị viên"
+            },
+            "status": {
+                "active": "Hoạt động",
+                "banned": "Bị cấm"
+            },
+            "noUsers": "Không tìm thấy người dùng nào",
+            "modal": {
+                "editTitle": "Sửa người dùng",
+                "name": "Tên",
+                "email": "Email",
+                "role": "Vai trò",
+                "status": "Trạng thái",
+                "cancel": "Hủy",
+                "update": "Cập nhật",
+                "deleteConfirm": "Bạn có chắc chắn không?",
+                "deleteWarning": "Điều này sẽ xóa vĩnh viễn người dùng \"{{name}}\". Hành động này không thể được hoàn tác.",
+                "delete": "Xóa"
+            }
+        },
+        "orderManagement": {
+            "title": "Quản lý đơn hàng",
+            "subtitle": "Quản lý và theo dõi tất cả các đơn hàng",
+            "searchPlaceholder": "Tìm kiếm theo tên hoặc email khách hàng...",
+            "allStatus": "Tất cả trạng thái",
+            "stats": {
+                "total": "Tổng đơn hàng",
+                "paid": "Đã thanh toán",
+                "pending": "Chờ xử lý",
+                "cancelled": "Đã hủy",
+                "revenue": "Tổng doanh thu"
+            },
+            "previous": "Trước",
+            "next": "Tiếp theo",
+            "table": {
+                "id": "ID Đơn hàng",
+                "customer": "Khách hàng",
+                "courses": "Khóa học",
+                "amount": "Số tiền",
+                "payment": "Phương thức",
+                "status": "Trạng thái",
+                "date": "Ngày tạo",
+                "actions": "Thao tác"
+            },
+            "status": {
+                "pending": "Chờ xử lý",
+                "paid": "Đã thanh toán",
+                "cancelled": "Đã hủy"
+            },
+            "noOrders": "Không tìm thấy đơn hàng nào",
+            "modal": {
+                "title": "Chi tiết đơn hàng",
+                "status": "Trạng thái",
+                "selectStatus": "Chọn trạng thái",
+                "cancel": "Hủy",
+                "update": "Cập nhật"
+            },
+            "viewDetails": "Xem chi tiết"
+        }
     }
 }

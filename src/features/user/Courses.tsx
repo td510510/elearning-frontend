@@ -50,19 +50,12 @@ export function Courses() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch categories (you may need to add this endpoint to your API)
+  // Fetch categories from API
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        // For now, using mock data. Update when category endpoint is available
-        setCategories([
-          { id: 1, name: 'Web Development' },
-          { id: 2, name: 'Data Science' },
-          { id: 3, name: 'Design' },
-          { id: 4, name: 'Mobile Development' },
-          { id: 5, name: 'Marketing' },
-          { id: 6, name: 'Cloud Computing' },
-        ]);
+        const response = await courseApi.getCategories() as { data: Category[] };
+        setCategories(response.data || []);
       } catch (err) {
         console.error('Failed to fetch categories:', err);
       }

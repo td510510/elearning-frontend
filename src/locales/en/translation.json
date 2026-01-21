@@ -198,6 +198,61 @@
         "dashboard": {
             "title": "Admin Dashboard",
             "subtitle": "Monitor and manage your e-learning platform",
+            "pageTitle": "Dashboard",
+            "pageSubtitle": "Welcome back! Here's your business overview.",
+            "kpi": {
+                "totalUsers": "Total Users",
+                "totalCourses": "Total Courses",
+                "totalOrders": "Total Orders",
+                "totalRevenue": "Total Revenue",
+                "avgOrderValue": "Avg Order Value"
+            },
+            "labels": {
+                "thisMonth": "{{count}} this month",
+                "thisMonthAmount": "{{value}} this month",
+                "categoriesCount": "{{count}} categories",
+                "paidOrders": "{{count}} paid",
+                "studentsPerCourse": "{{count}} students/course",
+                "coursesCount": "{{count}} courses"
+            },
+            "tabs": {
+                "revenue": "Revenue Trend",
+                "users": "User Growth",
+                "categories": "Categories",
+                "courses": "Popular Courses",
+                "orders": "Order Status"
+            },
+            "charts": {
+                "revenueTitle": "Revenue Trend (Last 12 Months)",
+                "userGrowthTitle": "User Growth (Last 30 Days)",
+                "categoryTitle": "Category Distribution",
+                "popularCoursesTitle": "Top 8 Popular Courses",
+                "orderStatusTitle": "Order Status Distribution",
+                "month": "Month",
+                "revenue": "Revenue (VND)",
+                "orders": "Orders",
+                "date": "Date",
+                "newUsers": "New Users",
+                "category": "Category",
+                "courses": "Courses",
+                "course": "Course",
+                "enrollments": "Enrollments",
+                "status": "Status"
+            },
+            "sections": {
+                "recentOrders": "Recent Orders",
+                "topStudents": "Top Students"
+            },
+            "status": {
+                "paid": "Paid",
+                "pending": "Pending",
+                "cancelled": "Cancelled"
+            },
+            "empty": {
+                "noData": "No data available",
+                "noOrders": "No orders yet",
+                "noStudents": "No students yet"
+            },
             "totalStudents": "Total Students",
             "totalCourses": "Total Courses",
             "totalRevenue": "Total Revenue",

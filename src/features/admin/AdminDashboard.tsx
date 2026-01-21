@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Chart } from 'react-google-charts';
 import {
@@ -8,10 +9,12 @@ import {
   TrendingUp,
   BarChart3,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { dashboardApi } from '@/services/admin.api';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { dashboardApi } from '@/services/admin.api';
 
 interface DashboardStats {
   overview: {
@@ -104,6 +107,7 @@ interface KPIMetrics {
 }
 
 export function AdminDashboard() {
+  const { t } = useTranslation();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [popularCourses, setPopularCourses] = useState<PopularCourse[]>([]);
   const [revenueTrend, setRevenueTrend] = useState<RevenueTrendData[]>([]);
@@ -113,6 +117,21 @@ export function AdminDashboard() {
   const [topStudents, setTopStudents] = useState<TopStudent[]>([]);
   const [kpiMetrics, setKPIMetrics] = useState<KPIMetrics | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const formatNumber = (value: number | string) => Number(value ?? 0).toLocaleString('vi-VN');
+  const formatVnd = (amount: number | string) => `${Number(amount ?? 0).toLocaleString('vi-VN')} VND`;
+
+  const orderStatusClasses: Record<Order['status'], string> = {
+    PAID: 'bg-emerald-100 text-emerald-800',
+    PENDING: 'bg-amber-100 text-amber-800',
+    CANCELLED: 'bg-rose-100 text-rose-800',
+  };
+
+  const orderStatusLabels: Record<Order['status'], string> = {
+    PAID: t('admin.dashboard.status.paid'),
+    PENDING: t('admin.dashboard.status.pending'),
+    CANCELLED: t('admin.dashboard.status.cancelled'),
+  };
 
   const loadDashboardData = async () => {
     try {
@@ -192,76 +211,100 @@ export function AdminDashboard() {
   }, []);
 
   const StatCard = ({
-    icon: Icon,
+    icon,
     label,
     value,
     subValue,
     trend,
+    accent = 'sky',
   }: {
-    icon: React.ReactNode;
+    icon: ReactNode;
     label: string;
     value: number | string;
     subValue?: string;
     trend?: number;
+    accent?: 'sky' | 'emerald' | 'amber' | 'blue' | 'rose';
   }) => (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-gray-600 text-sm font-medium">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-2">
-            {typeof value === 'number'
-              ? value.toLocaleString('en-US', { maximumFractionDigits: 0 })
-              : value}
+    <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-white/85 shadow-sm backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div
+        className={`absolute inset-x-6 top-0 h-1 rounded-full bg-gradient-to-r ${{
+          sky: 'from-sky-400 via-cyan-400 to-sky-300',
+          emerald: 'from-emerald-400 via-green-400 to-emerald-300',
+          amber: 'from-amber-400 via-orange-400 to-amber-300',
+          blue: 'from-blue-500 via-indigo-500 to-blue-400',
+          rose: 'from-rose-400 via-pink-400 to-rose-300',
+        }[accent]
+          }`}
+      />
+      <div className="flex items-center justify-between gap-4 p-6">
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-slate-500">{label}</p>
+          <p className="text-2xl font-semibold leading-tight text-slate-900">
+            {typeof value === 'number' ? value.toLocaleString('vi-VN') : value}
           </p>
-          {subValue && <p className="text-xs text-gray-500 mt-1">{subValue}</p>}
+          {subValue && <p className="text-xs font-medium text-slate-500">{subValue}</p>}
           {trend !== undefined && (
-            <div className={`flex items-center gap-1 mt-2 text-sm ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              <TrendingUp className="w-4 h-4" />
-              {Math.abs(trend)}%
-            </div>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${trend >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                }`}
+            >
+              <TrendingUp className="h-4 w-4" />
+              {Math.abs(trend).toFixed(1)}%
+            </span>
           )}
         </div>
-        <div className="text-blue-600">{Icon}</div>
+        <div
+          className={`flex h-12 w-12 items-center justify-center rounded-xl text-white ${{
+            sky: 'bg-sky-500',
+            emerald: 'bg-emerald-500',
+            amber: 'bg-amber-500',
+            blue: 'bg-blue-600',
+            rose: 'bg-rose-500',
+          }[accent]
+            }`}
+        >
+          {icon}
+        </div>
       </div>
     </div>
   );
 
   // Prepare chart data
   const revenueChartData = [
-    ['Month', 'Revenue', 'Orders'],
+    [t('admin.dashboard.charts.month'), t('admin.dashboard.charts.revenue'), t('admin.dashboard.charts.orders')],
     ...revenueTrend.map((item) => [
-      new Date(item.month).toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+      new Date(item.month).toLocaleDateString('vi-VN', { month: 'short', year: '2-digit' }),
       parseFloat(item.revenue),
       item.order_count,
     ]),
   ];
 
   const userGrowthChartData = [
-    ['Date', 'New Users'],
+    [t('admin.dashboard.charts.date'), t('admin.dashboard.charts.newUsers')],
     ...userGrowth.map((item) => [
-      new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      new Date(item.date).toLocaleDateString('vi-VN', { month: 'short', day: 'numeric' }),
       item.new_users,
     ]),
   ];
 
   const categoryChartData = [
-    ['Category', 'Courses'],
+    [t('admin.dashboard.charts.category'), t('admin.dashboard.charts.courses')],
     ...categoryDistribution.map((cat) => [cat.name, cat.course_count]),
   ];
 
   const coursePopularityChartData = [
-    ['Course', 'Enrollments'],
+    [t('admin.dashboard.charts.course'), t('admin.dashboard.charts.enrollments')],
     ...popularCourses.slice(0, 8).map((course) => [course.title, course.enrollments]),
   ];
 
   const orderStatusChartData = stats
     ? [
-      ['Status', 'Orders'],
-      ['Paid', stats.orders.paid_orders],
-      ['Pending', stats.orders.pending_orders],
-      ['Cancelled', stats.orders.cancelled_orders],
+      [t('admin.dashboard.charts.status'), t('admin.dashboard.charts.orders')],
+      [t('admin.dashboard.status.paid'), stats.orders.paid_orders],
+      [t('admin.dashboard.status.pending'), stats.orders.pending_orders],
+      [t('admin.dashboard.status.cancelled'), stats.orders.cancelled_orders],
     ]
-    : [['Status', 'Orders']];
+    : [[t('admin.dashboard.charts.status'), t('admin.dashboard.charts.orders')]];
 
   if (loading) {
     return (
@@ -274,64 +317,88 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="min-h-screen space-y-10 bg-gradient-to-b from-slate-50 via-white to-slate-50/80 p-6 lg:p-10">
       {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600 mt-2">Welcome back! Here's your business overview.</p>
+      <div className="flex flex-col gap-3">
+        <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 shadow-sm ring-1 ring-slate-100">
+          {t('common.adminPanel')}
+        </p>
+        <div>
+          <h1 className="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">{t('admin.dashboard.pageTitle')}</h1>
+          <p className="mt-2 text-base text-slate-600">{t('admin.dashboard.pageSubtitle')}</p>
+        </div>
       </div>
 
       {/* KPI Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
           <StatCard
-            icon={<Users className="w-8 h-8" />}
-            label="Total Users"
+            icon={<Users className="h-6 w-6" />}
+            label={t('admin.dashboard.kpi.totalUsers')}
             value={stats.overview.total_users}
-            subValue={`${stats.engagement.this_month_new_users} this month`}
-            trend={kpiMetrics?.growth.user_growth_percent || 0}
+            subValue={t('admin.dashboard.labels.thisMonth', { count: formatNumber(stats.engagement.this_month_new_users) })}
+            trend={kpiMetrics?.growth.user_growth_percent ?? 0}
+            accent="sky"
           />
           <StatCard
-            icon={<BookOpen className="w-8 h-8" />}
-            label="Total Courses"
+            icon={<BookOpen className="h-6 w-6" />}
+            label={t('admin.dashboard.kpi.totalCourses')}
             value={stats.overview.total_courses}
-            subValue={`${stats.overview.total_categories} categories`}
+            subValue={t('admin.dashboard.labels.categoriesCount', { count: formatNumber(stats.overview.total_categories) })}
+            accent="emerald"
           />
           <StatCard
-            icon={<ShoppingCart className="w-8 h-8" />}
-            label="Total Orders"
+            icon={<ShoppingCart className="h-6 w-6" />}
+            label={t('admin.dashboard.kpi.totalOrders')}
             value={stats.orders.total_orders}
-            subValue={`${stats.orders.paid_orders} paid`}
+            subValue={t('admin.dashboard.labels.paidOrders', { count: formatNumber(stats.orders.paid_orders) })}
+            accent="amber"
           />
           <StatCard
-            icon={<DollarSign className="w-8 h-8" />}
-            label="Total Revenue"
-            value={`$${stats.revenue.total_revenue.toLocaleString('en-US', { maximumFractionDigits: 0 })}`}
-            subValue={`$${stats.revenue.this_month_revenue.toLocaleString('en-US', { maximumFractionDigits: 0 })} this month`}
-            trend={kpiMetrics?.growth.revenue_growth_percent || 0}
+            icon={<DollarSign className="h-6 w-6" />}
+            label={t('admin.dashboard.kpi.totalRevenue')}
+            value={formatVnd(stats.revenue.total_revenue)}
+            subValue={t('admin.dashboard.labels.thisMonthAmount', {
+              value: formatVnd(stats.revenue.this_month_revenue),
+            })}
+            trend={kpiMetrics?.growth.revenue_growth_percent ?? 0}
+            accent="blue"
           />
           <StatCard
-            icon={<BarChart3 className="w-8 h-8" />}
-            label="Avg Order Value"
-            value={`$${stats.revenue.average_order_value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`}
-            subValue={`${stats.enrollments.average_students_per_course} students/course`}
+            icon={<BarChart3 className="h-6 w-6" />}
+            label={t('admin.dashboard.kpi.avgOrderValue')}
+            value={formatVnd(stats.revenue.average_order_value)}
+            subValue={t('admin.dashboard.labels.studentsPerCourse', {
+              count: formatNumber(stats.enrollments.average_students_per_course),
+            })}
+            accent="rose"
           />
         </div>
       )}
 
       {/* Charts Section */}
-      <Tabs defaultValue="revenue" className="space-y-4">
-        <TabsList className="bg-white border-b">
-          <TabsTrigger value="revenue">Revenue Trend</TabsTrigger>
-          <TabsTrigger value="users">User Growth</TabsTrigger>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
-          <TabsTrigger value="courses">Popular Courses</TabsTrigger>
-          <TabsTrigger value="orders">Order Status</TabsTrigger>
+      <Tabs defaultValue="revenue" className="space-y-6">
+        <TabsList className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm backdrop-blur">
+          <TabsTrigger className="rounded-xl px-4 py-2 text-sm font-semibold data-[state=active]:bg-slate-900 data-[state=active]:text-white cursor-pointer" value="revenue">
+            {t('admin.dashboard.tabs.revenue')}
+          </TabsTrigger>
+          <TabsTrigger className="rounded-xl px-4 py-2 text-sm font-semibold data-[state=active]:bg-slate-900 data-[state=active]:text-white cursor-pointer" value="users">
+            {t('admin.dashboard.tabs.users')}
+          </TabsTrigger>
+          <TabsTrigger className="rounded-xl px-4 py-2 text-sm font-semibold data-[state=active]:bg-slate-900 data-[state=active]:text-white cursor-pointer" value="categories">
+            {t('admin.dashboard.tabs.categories')}
+          </TabsTrigger>
+          <TabsTrigger className="rounded-xl px-4 py-2 text-sm font-semibold data-[state=active]:bg-slate-900 data-[state=active]:text-white cursor-pointer" value="courses">
+            {t('admin.dashboard.tabs.courses')}
+          </TabsTrigger>
+          <TabsTrigger className="rounded-xl px-4 py-2 text-sm font-semibold data-[state=active]:bg-slate-900 data-[state=active]:text-white cursor-pointer" value="orders">
+            {t('admin.dashboard.tabs.orders')}
+          </TabsTrigger>
         </TabsList>
 
         {/* Revenue Trend Chart */}
-        <TabsContent value="revenue" className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Trend (Last 12 Months)</h3>
+        <TabsContent value="revenue" className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.charts.revenueTitle')}</h3>
           {revenueTrend.length > 0 ? (
             <Chart
               chartType="LineChart"
@@ -340,24 +407,27 @@ export function AdminDashboard() {
                 curveType: 'function',
                 legend: { position: 'bottom' },
                 hAxis: {
-                  title: 'Month',
+                  title: t('admin.dashboard.charts.month'),
                 },
                 vAxis: {
-                  title: 'Revenue ($)',
+                  title: t('admin.dashboard.charts.revenue'),
+                  viewWindow: { min: 0 },
                 },
-                pointSize: 5,
+                pointSize: 6,
+                colors: ['#2563eb', '#f97316'],
+                chartArea: { width: '85%', height: '70%' },
               }}
               width="100%"
-              height={400}
+              height={420}
             />
           ) : (
-            <p className="text-gray-500 text-center py-12">No data available</p>
+            <p className="py-12 text-center text-slate-500">{t('admin.dashboard.empty.noData')}</p>
           )}
         </TabsContent>
 
         {/* User Growth Chart */}
-        <TabsContent value="users" className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">User Growth (Last 30 Days)</h3>
+        <TabsContent value="users" className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.charts.userGrowthTitle')}</h3>
           {userGrowth.length > 0 ? (
             <Chart
               chartType="AreaChart"
@@ -366,42 +436,46 @@ export function AdminDashboard() {
                 curveType: 'function',
                 legend: { position: 'bottom' },
                 hAxis: {
-                  title: 'Date',
+                  title: t('admin.dashboard.charts.date'),
                 },
                 vAxis: {
-                  title: 'New Users',
+                  title: t('admin.dashboard.charts.newUsers'),
+                  viewWindow: { min: 0 },
                 },
+                colors: ['#22c55e'],
+                chartArea: { width: '85%', height: '70%' },
               }}
               width="100%"
-              height={400}
+              height={420}
             />
           ) : (
-            <p className="text-gray-500 text-center py-12">No data available</p>
+            <p className="py-12 text-center text-slate-500">{t('admin.dashboard.empty.noData')}</p>
           )}
         </TabsContent>
 
         {/* Categories Distribution */}
-        <TabsContent value="categories" className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Distribution</h3>
+        <TabsContent value="categories" className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.charts.categoryTitle')}</h3>
           {categoryDistribution.length > 0 ? (
             <Chart
               chartType="PieChart"
               data={categoryChartData}
               options={{
-                pieHole: 0.4,
+                pieHole: 0.42,
                 legend: { position: 'bottom' },
+                chartArea: { width: '90%', height: '75%' },
               }}
               width="100%"
               height={400}
             />
           ) : (
-            <p className="text-gray-500 text-center py-12">No data available</p>
+            <p className="py-12 text-center text-slate-500">{t('admin.dashboard.empty.noData')}</p>
           )}
         </TabsContent>
 
         {/* Popular Courses */}
-        <TabsContent value="courses" className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Top 8 Popular Courses</h3>
+        <TabsContent value="courses" className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.charts.popularCoursesTitle')}</h3>
           {popularCourses.length > 0 ? (
             <Chart
               chartType="BarChart"
@@ -409,98 +483,107 @@ export function AdminDashboard() {
               options={{
                 legend: { position: 'bottom' },
                 hAxis: {
-                  title: 'Enrollments',
+                  title: t('admin.dashboard.charts.enrollments'),
                 },
                 vAxis: {
-                  title: 'Course',
+                  title: t('admin.dashboard.charts.course'),
                 },
+                colors: ['#2563eb'],
+                chartArea: { width: '80%', height: '70%' },
               }}
               width="100%"
               height={400}
             />
           ) : (
-            <p className="text-gray-500 text-center py-12">No data available</p>
+            <p className="py-12 text-center text-slate-500">{t('admin.dashboard.empty.noData')}</p>
           )}
         </TabsContent>
 
         {/* Order Status */}
-        <TabsContent value="orders" className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Status Distribution</h3>
+        <TabsContent value="orders" className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.charts.orderStatusTitle')}</h3>
           {stats ? (
             <Chart
               chartType="PieChart"
               data={orderStatusChartData}
               options={{
-                pieHole: 0.4,
+                pieHole: 0.42,
                 legend: { position: 'bottom' },
                 colors: ['#10b981', '#fbbf24', '#ef4444'],
+                chartArea: { width: '90%', height: '75%' },
               }}
               width="100%"
               height={400}
             />
           ) : (
-            <p className="text-gray-500 text-center py-12">No data available</p>
+            <p className="py-12 text-center text-slate-500">{t('admin.dashboard.empty.noData')}</p>
           )}
         </TabsContent>
       </Tabs>
 
       {/* Bottom Section: Recent Orders & Top Students */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recent Orders */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Orders</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold text-slate-900">{t('admin.dashboard.sections.recentOrders')}</h3>
+            {stats && (
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                {t('admin.dashboard.labels.thisMonth', { count: formatNumber(stats.orders.this_month_orders) })}
+              </span>
+            )}
+          </div>
           <div className="space-y-3">
             {recentOrders.length > 0 ? (
               recentOrders.map((order) => (
-                <div key={order.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 p-4"
+                >
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{order.user?.name}</p>
-                    <p className="text-xs text-gray-500">{order.user?.email}</p>
+                    <p className="text-sm font-semibold text-slate-900">{order.user?.name || t('common.user')}</p>
+                    <p className="text-xs text-slate-500">{order.user?.email}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">
-                      ${order.total_amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                    </p>
+                  <div className="space-y-1 text-right">
+                    <p className="text-sm font-semibold text-slate-900">{formatVnd(order.total_amount)}</p>
                     <span
-                      className={`text-xs font-medium px-2 py-1 rounded-full ${order.status === 'PAID'
-                        ? 'bg-green-100 text-green-800'
-                        : order.status === 'PENDING'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                        }`}
+                      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${orderStatusClasses[order.status]}`}
                     >
-                      {order.status}
+                      {orderStatusLabels[order.status]}
                     </span>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-gray-500 text-center py-4">No orders yet</p>
+              <p className="py-4 text-center text-slate-500">{t('admin.dashboard.empty.noOrders')}</p>
             )}
           </div>
         </div>
 
         {/* Top Students */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Students</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">{t('admin.dashboard.sections.topStudents')}</h3>
           <div className="space-y-3">
             {topStudents.length > 0 ? (
               topStudents.map((student) => (
-                <div key={student.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                <div
+                  key={student.id}
+                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 p-4"
+                >
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{student.name}</p>
-                    <p className="text-xs text-gray-500">{student.email}</p>
+                    <p className="text-sm font-semibold text-slate-900">{student.name}</p>
+                    <p className="text-xs text-slate-500">{student.email}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">
-                      ${student.total_spent.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                  <div className="space-y-1 text-right">
+                    <p className="text-sm font-semibold text-slate-900">{formatVnd(student.total_spent)}</p>
+                    <p className="text-xs font-medium text-slate-500">
+                      {t('admin.dashboard.labels.coursesCount', { count: formatNumber(student.total_orders) })}
                     </p>
-                    <p className="text-xs text-gray-500">{student.total_orders} courses</p>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-gray-500 text-center py-4">No students yet</p>
+              <p className="py-4 text-center text-slate-500">{t('admin.dashboard.empty.noStudents')}</p>
             )}
           </div>
         </div>

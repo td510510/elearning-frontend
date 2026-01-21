@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Search, Eye } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { orderAdminApi } from '@/services/admin.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,7 +34,7 @@ interface Order {
   id: number;
   user_id: number;
   status: 'PENDING' | 'PAID' | 'CANCELLED';
-  total_amount: number;
+  total_amount: string;
   total_courses: number;
   payment_method: string;
   created_at: string;
@@ -47,6 +48,7 @@ interface Order {
 }
 
 export function OrderManagement() {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -121,6 +123,7 @@ export function OrderManagement() {
     try {
       await orderAdminApi.updateOrderStatus(orderId, newStatus);
       toast.success('Order status updated successfully');
+      alert('Cập nhật trạng thái đơn hàng thành công');
       loadOrders();
       if (selectedOrder?.id === orderId) {
         setIsDetailDialogOpen(false);
@@ -140,38 +143,38 @@ export function OrderManagement() {
     cancelled: orders.filter((o) => o.status === 'CANCELLED').length,
     totalRevenue: orders
       .filter((o) => o.status === 'PAID')
-      .reduce((sum, o) => sum + o.total_amount, 0),
+      .reduce((sum, o) => sum + parseFloat(o.total_amount), 0),
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Management</h1>
-        <p className="text-gray-600">Manage and track all orders</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('adminPages.orderManagement.title')}</h1>
+        <p className="text-gray-600">{t('adminPages.orderManagement.subtitle')}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Total Orders</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.orderManagement.stats.total')}</p>
           <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Paid</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.orderManagement.stats.paid')}</p>
           <p className="text-2xl font-bold text-green-600">{stats.paid}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Pending</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.orderManagement.stats.pending')}</p>
           <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Cancelled</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.orderManagement.stats.cancelled')}</p>
           <p className="text-2xl font-bold text-red-600">{stats.cancelled}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Total Revenue</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.orderManagement.stats.revenue')}</p>
           <p className="text-2xl font-bold text-blue-600">
-            ${stats.totalRevenue.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+            {stats.totalRevenue.toLocaleString('en-US', { maximumFractionDigits: 0 })} VND
           </p>
         </div>
       </div>
@@ -182,7 +185,7 @@ export function OrderManagement() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <Input
             type="text"
-            placeholder="Search by customer name or email..."
+            placeholder={t('adminPages.orderManagement.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -190,13 +193,13 @@ export function OrderManagement() {
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={t('adminPages.orderManagement.allStatus')} />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="PENDING">Pending</SelectItem>
-            <SelectItem value="PAID">Paid</SelectItem>
-            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+          <SelectContent className="p-2">
+            <SelectItem value="all">{t('adminPages.orderManagement.allStatus')}</SelectItem>
+            <SelectItem value="PENDING">{t('adminPages.orderManagement.status.pending')}</SelectItem>
+            <SelectItem value="PAID">{t('adminPages.orderManagement.status.paid')}</SelectItem>
+            <SelectItem value="CANCELLED">{t('adminPages.orderManagement.status.cancelled')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -213,14 +216,14 @@ export function OrderManagement() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Order ID</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Customer</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Courses</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Amount</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Payment</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Status</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Date</th>
-                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">Actions</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.id')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.customer')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.courses')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.amount')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.payment')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.status')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.date')}</th>
+                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.orderManagement.table.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,19 +239,19 @@ export function OrderManagement() {
                     </td>
                     <td className="py-4 px-6 text-sm text-gray-600">{order.total_courses}</td>
                     <td className="py-4 px-6 text-sm font-semibold text-gray-900">
-                      ${order.total_amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                      {parseFloat(order.total_amount).toLocaleString('en-US', { maximumFractionDigits: 0 })} VND
                     </td>
                     <td className="py-4 px-6 text-sm text-gray-600">{order.payment_method}</td>
                     <td className="py-4 px-6 text-sm">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium ${order.status === 'PAID'
-                            ? 'bg-green-100 text-green-800'
-                            : order.status === 'PENDING'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-red-100 text-red-800'
+                          ? 'bg-green-100 text-green-800'
+                          : order.status === 'PENDING'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
                           }`}
                       >
-                        {order.status}
+                        {t(`adminPages.orderManagement.status.${order.status.toLowerCase()}`)}
                       </span>
                     </td>
                     <td className="py-4 px-6 text-sm text-gray-600">
@@ -261,6 +264,7 @@ export function OrderManagement() {
                           size="sm"
                           onClick={() => handleViewDetails(order.id)}
                           disabled={loadingDetail}
+                          className="cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </Button>
@@ -274,9 +278,9 @@ export function OrderManagement() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="PENDING">Pending</SelectItem>
-                            <SelectItem value="PAID">Paid</SelectItem>
-                            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                            <SelectItem value="PENDING">{t('adminPages.orderManagement.status.pending')}</SelectItem>
+                            <SelectItem value="PAID">{t('adminPages.orderManagement.status.paid')}</SelectItem>
+                            <SelectItem value="CANCELLED">{t('adminPages.orderManagement.status.cancelled')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -286,7 +290,7 @@ export function OrderManagement() {
               ) : (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-gray-500">
-                    No orders found
+                    {t('adminPages.orderManagement.noOrders')}
                   </td>
                 </tr>
               )}
@@ -298,7 +302,7 @@ export function OrderManagement() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
-          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="cursor-pointer">
             Previous
           </Button>
           <span className="flex items-center px-4 text-sm text-gray-600">
@@ -308,6 +312,7 @@ export function OrderManagement() {
             variant="outline"
             disabled={page === totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="cursor-pointer"
           >
             Next
           </Button>
@@ -338,10 +343,10 @@ export function OrderManagement() {
                   <p className="text-sm font-medium text-gray-700">Status</p>
                   <span
                     className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${selectedOrder.status === 'PAID'
-                        ? 'bg-green-100 text-green-800'
-                        : selectedOrder.status === 'PENDING'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
+                      ? 'bg-green-100 text-green-800'
+                      : selectedOrder.status === 'PENDING'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
                       }`}
                   >
                     {selectedOrder.status}
@@ -350,7 +355,7 @@ export function OrderManagement() {
                 <div>
                   <p className="text-sm font-medium text-gray-700">Total Amount</p>
                   <p className="text-lg font-bold text-gray-900">
-                    ${selectedOrder.total_amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                    ${parseFloat(selectedOrder.total_amount).toLocaleString('en-US', { maximumFractionDigits: 0 })}
                   </p>
                 </div>
               </div>

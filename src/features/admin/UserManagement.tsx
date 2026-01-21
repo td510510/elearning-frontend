@@ -1,26 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Search, Edit, Trash2, Ban, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { userApi } from '@/services/admin.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -51,6 +35,7 @@ interface UserFormData {
 }
 
 export function UserManagement() {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -133,6 +118,7 @@ export function UserManagement() {
       if (editingUser) {
         await userApi.updateUser(editingUser.id, formData);
         toast.success('User updated successfully');
+        alert('Cập nhật người dùng thành công');
       }
       setIsDialogOpen(false);
       loadUsers();
@@ -160,6 +146,7 @@ export function UserManagement() {
     try {
       await userApi.deleteUser(deletingUser.id);
       toast.success('User deleted successfully');
+      alert('Xóa người dùng thành công');
       setIsDeleteDialogOpen(false);
       loadUsers();
     } catch (error: any) {
@@ -178,26 +165,26 @@ export function UserManagement() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">User Management</h1>
-        <p className="text-gray-600">Manage system users and their permissions</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('adminPages.userManagement.title')}</h1>
+        <p className="text-gray-600">{t('adminPages.userManagement.subtitle')}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Total Users</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.userManagement.stats.totalUsers')}</p>
           <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Students</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.userManagement.stats.students')}</p>
           <p className="text-2xl font-bold text-gray-900">{stats.users}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Admins</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.userManagement.stats.admins')}</p>
           <p className="text-2xl font-bold text-gray-900">{stats.admins}</p>
         </div>
         <div className="bg-white rounded-lg p-4 border border-gray-200">
-          <p className="text-gray-600 mb-1 text-sm">Active</p>
+          <p className="text-gray-600 mb-1 text-sm">{t('adminPages.userManagement.stats.active')}</p>
           <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
         </div>
       </div>
@@ -208,7 +195,7 @@ export function UserManagement() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <Input
             type="text"
-            placeholder="Search users by name or email..."
+            placeholder={t('adminPages.userManagement.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -216,12 +203,12 @@ export function UserManagement() {
         </div>
         <Select value={roleFilter} onValueChange={setRoleFilter}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Filter by role" />
+            <SelectValue placeholder={t('adminPages.userManagement.allRoles')} />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="USER">Users</SelectItem>
-            <SelectItem value="ADMIN">Admins</SelectItem>
+          <SelectContent className="p-2">
+            <SelectItem value="all">{t('adminPages.userManagement.allRoles')}</SelectItem>
+            <SelectItem value="USER">{t('adminPages.userManagement.roles.user')}</SelectItem>
+            <SelectItem value="ADMIN">{t('adminPages.userManagement.roles.admin')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -238,13 +225,12 @@ export function UserManagement() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">ID</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">User</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Role</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Orders</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Status</th>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Joined</th>
-                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">Actions</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.id')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.user')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.role')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.orders')}</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.joined')}</th>
+                <th className="text-right py-3 px-6 text-sm font-semibold text-gray-600">{t('adminPages.userManagement.table.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -261,24 +247,14 @@ export function UserManagement() {
                     <td className="py-4 px-6">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium ${user.role === 'ADMIN'
-                            ? 'bg-purple-100 text-purple-800'
-                            : 'bg-blue-100 text-blue-800'
+                          ? 'bg-purple-100 text-purple-800'
+                          : 'bg-blue-100 text-blue-800'
                           }`}
                       >
-                        {user.role}
+                        {t(`adminPages.userManagement.roles.${user.role.toLowerCase()}`)}
                       </span>
                     </td>
                     <td className="py-4 px-6 text-sm text-gray-600">{user.orders_count || 0}</td>
-                    <td className="py-4 px-6">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${user.status === 'ACTIVE'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                          }`}
-                      >
-                        {user.status}
-                      </span>
-                    </td>
                     <td className="py-4 px-6 text-sm text-gray-600">
                       {new Date(user.created_at).toLocaleDateString()}
                     </td>
@@ -289,6 +265,7 @@ export function UserManagement() {
                           size="sm"
                           onClick={() => handleOpenDialog(user)}
                           title="Edit"
+                          className="cursor-pointer"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
@@ -297,6 +274,7 @@ export function UserManagement() {
                           size="sm"
                           onClick={() => handleToggleStatus(user)}
                           title={user.status === 'ACTIVE' ? 'Ban' : 'Activate'}
+                          className="cursor-pointer"
                         >
                           {user.status === 'ACTIVE' ? (
                             <Ban className="w-4 h-4 text-orange-600" />
@@ -312,6 +290,7 @@ export function UserManagement() {
                             setIsDeleteDialogOpen(true);
                           }}
                           title="Delete"
+                          className="cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </Button>
@@ -322,7 +301,7 @@ export function UserManagement() {
               ) : (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-gray-500">
-                    No users found
+                    {t('adminPages.userManagement.noUsers')}
                   </td>
                 </tr>
               )}
@@ -334,97 +313,94 @@ export function UserManagement() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
-          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-            Previous
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="cursor-pointer">
+            {t('adminPages.userManagement.previous')}
           </Button>
           <span className="flex items-center px-4 text-sm text-gray-600">
-            Page {page} of {totalPages}
+            {t('common.page')} {page} {t('common.of')} {totalPages}
           </span>
           <Button
             variant="outline"
             disabled={page === totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="cursor-pointer"
           >
-            Next
+            {t('adminPages.userManagement.next')}
           </Button>
         </div>
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-              <Input
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="User name"
-              />
+      {isDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">{t('adminPages.userManagement.modal.editTitle')}</h2>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="user@example.com"
-              />
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.userManagement.modal.name')}</label>
+                <Input
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder={t('adminPages.userManagement.modal.name')}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.userManagement.modal.email')}</label>
+                <Input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="user@example.com"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('adminPages.userManagement.modal.role')}</label>
+                <Select value={formData.role} onValueChange={(value: 'USER' | 'ADMIN') => setFormData({ ...formData, role: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="USER">{t('adminPages.userManagement.roles.user')}</SelectItem>
+                    <SelectItem value="ADMIN">{t('adminPages.userManagement.roles.admin')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-              <Select value={formData.role} onValueChange={(value: 'USER' | 'ADMIN') => setFormData({ ...formData, role: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="USER">User</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <Select value={formData.status} onValueChange={(value: 'ACTIVE' | 'BANNED') => setFormData({ ...formData, status: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ACTIVE">Active</SelectItem>
-                  <SelectItem value="BANNED">Banned</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="cursor-pointer">
+                {t('adminPages.userManagement.modal.cancel')}
+              </Button>
+              <Button onClick={handleSubmit} className="cursor-pointer">{t('adminPages.userManagement.modal.update')}</Button>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit}>Update</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
 
       {/* Delete Dialog */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the user "{deletingUser?.name}". This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-sm w-full">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">{t('adminPages.userManagement.modal.deleteConfirm')}</h2>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600">
+                {t('adminPages.userManagement.modal.deleteWarning', { name: deletingUser?.name })}
+              </p>
+            </div>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} className="cursor-pointer">
+                {t('adminPages.userManagement.modal.cancel')}
+              </Button>
+              <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                {t('adminPages.userManagement.modal.delete')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

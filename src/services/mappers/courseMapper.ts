@@ -7,7 +7,7 @@ export interface ApiLesson {
   title: string;
   chapter: string;
   is_trial: number; // 0/1
-  duration: number; // minutes
+  duration: number; // hours
 }
 
 // Backend course shape
@@ -17,7 +17,7 @@ export interface ApiCourse {
   code: string;
   description: string;
   instructor: string;
-  duration: string; // e.g. "40 giờ"
+  duration: number; // hours
   thumbnail: string;
   status: 'ACTIVE' | 'INACTIVE';
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
@@ -54,7 +54,7 @@ function mapLessons(courseId: string, apiLessons: ApiLesson[]): Lesson[] {
     id: String(l.id),
     courseId,
     title: l.title,
-    duration: `${l.duration} min`,
+    duration: `${l.duration} h`,
     type: 'video',
     completed: false,
     isSample: l.is_trial === 1,

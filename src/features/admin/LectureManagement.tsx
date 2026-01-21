@@ -1,28 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { lessonApi, courseAdminApi } from '@/services/admin.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -37,8 +21,10 @@ interface Lesson {
   course_id: number;
   title: string;
   description: string;
-  video_url: string;
-  order: number;
+  video_link: string;
+  material_link?: string;
+  chapter: string;
+  duration?: number;
   is_trial: boolean;
   course?: {
     id: number;
@@ -55,12 +41,16 @@ interface LessonFormData {
   course_id: number;
   title: string;
   description: string;
-  video_url: string;
-  order: number;
+  video_link: string;
+  material_link?: string;
+  chapter: string;
+  duration?: number;
   is_trial: boolean;
+  [key: string]: unknown;
 }
 
 export function LectureManagement() {
+  const { t } = useTranslation();
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,8 +66,10 @@ export function LectureManagement() {
     course_id: 0,
     title: '',
     description: '',
-    video_url: '',
-    order: 1,
+    video_link: '',
+    material_link: '',
+    chapter: '1',
+    duration: 0,
     is_trial: false,
   });
 
@@ -149,8 +141,10 @@ export function LectureManagement() {
         course_id: lesson.course_id,
         title: lesson.title,
         description: lesson.description,
-        video_url: lesson.video_url,
-        order: lesson.order,
+        video_link: lesson.video_link,
+        material_link: lesson.material_link || '',
+        chapter: lesson.chapter,
+        duration: lesson.duration || 0,
         is_trial: lesson.is_trial,
       });
     } else {
@@ -159,8 +153,10 @@ export function LectureManagement() {
         course_id: courses[0]?.id || 0,
         title: '',
         description: '',
-        video_url: '',
-        order: 1,
+        video_link: '',
+        material_link: '',
+        chapter: '1',
+        duration: 0,
         is_trial: false,
       });
     }
@@ -168,7 +164,7 @@ export function LectureManagement() {
   };
 
   const handleSubmit = async () => {
-    if (!formData.title.trim() || !formData.video_url.trim() || !formData.course_id) {
+    if (!formData.title.trim() || !formData.video_link.trim() || !formData.course_id || !formData.chapter.trim()) {
       toast.error('Please fill in all required fields');
       return;
     }
@@ -177,9 +173,11 @@ export function LectureManagement() {
       if (editingLesson) {
         await lessonApi.updateLesson(editingLesson.id, formData as unknown as Record<string, unknown>);
         toast.success('Lesson updated successfully');
+        alert('Cập nhật bài học thành công');
       } else {
         await lessonApi.createLesson(formData as unknown as Record<string, unknown>);
         toast.success('Lesson created successfully');
+        alert('Tạo bài học thành công');
       }
       setIsDialogOpen(false);
       loadLessons();
@@ -196,6 +194,7 @@ export function LectureManagement() {
     try {
       await lessonApi.deleteLesson(deletingLesson.id);
       toast.success('Lesson deleted successfully');
+      alert('Xóa bài học thành công');
       setIsDeleteDialogOpen(false);
       loadLessons();
     } catch (error: unknown) {
@@ -208,8 +207,8 @@ export function LectureManagement() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Lecture Management</h1>
-        <p className="text-gray-600">Manage all course lessons and lectures</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('adminPages.lectureManagement.title')}</h1>
+        <p className="text-gray-600">{t('adminPages.lectureManagement.subtitle')}</p>
       </div>
 
       <div className="flex gap-4 items-center mb-6 flex-wrap">
@@ -217,7 +216,7 @@ export function LectureManagement() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <Input
             type="text"
-            placeholder="Search lessons..."
+            placeholder={t('adminPages.lectureManagement.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -227,7 +226,7 @@ export function LectureManagement() {
           <SelectTrigger className="w-64">
             <SelectValue placeholder="All Courses" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-white p-2 cursor-pointer">
             <SelectItem value="all">All Courses</SelectItem>
             {courses.map((course) => (
               <SelectItem key={course.id} value={course.id.toString()}>
@@ -236,9 +235,9 @@ export function LectureManagement() {
             ))}
           </SelectContent>
         </Select>
-        <Button onClick={() => handleOpenDialog()}>
+        <Button onClick={() => handleOpenDialog()} className="cursor-pointer">
           <Plus className="w-4 h-4 mr-2" />
-          Add Lesson
+          {t('adminPages.lectureManagement.addLecture')}
         </Button>
       </div>
 
@@ -253,7 +252,7 @@ export function LectureManagement() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Order</th>
+                <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Chapter</th>
                 <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Title</th>
                 <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Course</th>
                 <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Video URL</th>
@@ -265,12 +264,12 @@ export function LectureManagement() {
               {lessons.length > 0 ? (
                 lessons.map((lesson) => (
                   <tr key={lesson.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-4 px-6 text-sm font-medium text-gray-900">{lesson.order}</td>
+                    <td className="py-4 px-6 text-sm font-medium text-gray-900">{lesson.chapter}</td>
                     <td className="py-4 px-6 text-sm font-medium text-gray-900">{lesson.title}</td>
                     <td className="py-4 px-6 text-sm text-gray-600">{lesson.course?.title}</td>
                     <td className="py-4 px-6 text-sm text-gray-600 max-w-xs truncate">
-                      <a href={lesson.video_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                        {lesson.video_url}
+                      <a href={lesson.video_link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                        {lesson.video_link}
                       </a>
                     </td>
                     <td className="py-4 px-6 text-sm">
@@ -290,6 +289,7 @@ export function LectureManagement() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenDialog(lesson)}
+                          className="cursor-pointer"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
@@ -300,6 +300,7 @@ export function LectureManagement() {
                             setDeletingLesson(lesson);
                             setIsDeleteDialogOpen(true);
                           }}
+                          className="cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </Button>
@@ -337,101 +338,130 @@ export function LectureManagement() {
         </div>
       )}
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{editingLesson ? 'Edit Lesson' : 'Add Lesson'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Course *</label>
-              <Select
-                value={formData.course_id.toString()}
-                onValueChange={(value) => setFormData({ ...formData, course_id: parseInt(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {courses.map((course) => (
-                    <SelectItem key={course.id} value={course.id.toString()}>
-                      {course.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      {/* Lesson Form Modal */}
+      {isDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                {editingLesson ? 'Edit Lesson' : 'Add Lesson'}
+              </h2>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-              <Input
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Lesson title"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Lesson description"
-                rows={3}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Video URL *</label>
-              <Input
-                value={formData.video_url}
-                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
-                placeholder="https://..."
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Order</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Course *</label>
+                <Select
+                  value={formData.course_id.toString()}
+                  onValueChange={(value) => setFormData({ ...formData, course_id: parseInt(value) })}
+                >
+                  <SelectTrigger className="p-2 bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white p-2 cursor-pointer">
+                    {courses.map((course) => (
+                      <SelectItem key={course.id} value={course.id.toString()}>
+                        {course.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
                 <Input
-                  type="number"
-                  value={formData.order}
-                  onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })}
-                  min={1}
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="Lesson title"
                 />
               </div>
-              <div className="flex items-end pb-2">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <Checkbox
-                    checked={formData.is_trial}
-                    onCheckedChange={(checked) => setFormData({ ...formData, is_trial: checked as boolean })}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <Textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Lesson description"
+                  rows={3}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Video Link *</label>
+                <Input
+                  value={formData.video_link}
+                  onChange={(e) => setFormData({ ...formData, video_link: e.target.value })}
+                  placeholder="https://..."
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Material Link</label>
+                <Input
+                  value={formData.material_link}
+                  onChange={(e) => setFormData({ ...formData, material_link: e.target.value })}
+                  placeholder="https://..."
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Chapter *</label>
+                  <Input
+                    type="text"
+                    value={formData.chapter}
+                    onChange={(e) => setFormData({ ...formData, chapter: e.target.value })}
+                    placeholder="Chapter 1"
                   />
-                  <span className="text-sm font-medium text-gray-700">Free Trial Lesson</span>
-                </label>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Duration (h)</label>
+                  <Input
+                    type="number"
+                    value={formData.duration}
+                    onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) || 0 })}
+                    min={0}
+                  />
+                </div>
+                <div className="flex items-end pb-2">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      checked={formData.is_trial}
+                      onCheckedChange={(checked) => setFormData({ ...formData, is_trial: checked as boolean })}
+                    />
+                    <span className="text-sm font-medium text-gray-700">Free Trial Lesson</span>
+                  </label>
+                </div>
               </div>
             </div>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSubmit} className="cursor-pointer">{editingLesson ? 'Update' : 'Create'}</Button>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit}>{editingLesson ? 'Update' : 'Create'}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
 
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the lesson "{deletingLesson?.title}". This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Delete Confirmation Modal */}
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-sm w-full">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">Are you sure?</h2>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600">
+                This will permanently delete the lesson "{deletingLesson?.title}". This action cannot be undone.
+              </p>
+            </div>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} className="cursor-pointer">
+                Cancel
+              </Button>
+              <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                Delete
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
