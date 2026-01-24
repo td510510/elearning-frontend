@@ -192,7 +192,8 @@
         "continueLearning": "Continue Learning",
         "cartItems": "Items in cart",
         "purchasedCourses": "Purchased Courses",
-        "purchased": "Purchased"
+        "purchased": "Purchased",
+        "noPurchasedCourses": "No purchased courses yet"
     },
     "admin": {
         "dashboard": {

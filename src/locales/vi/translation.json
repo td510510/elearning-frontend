@@ -193,7 +193,8 @@
         "continueLearning": "Tiếp tục học",
         "cartItems": "Khóa học trong giỏ hàng",
         "purchasedCourses": "Khóa học đã mua",
-        "purchased": "Đã mua"
+        "purchased": "Đã mua",
+        "noPurchasedCourses": "Chưa có khóa học đã mua"
     },
     "admin": {
         "dashboard": {
