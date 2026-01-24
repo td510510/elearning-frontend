@@ -54,7 +54,7 @@ export function CourseCard({ course, showProgress, onClick }: CourseCardProps) {
           </div>
           <div className="flex items-center gap-1">
             <Clock className="w-4 h-4" />
-            <span>{course.duration.replace('hours', t('common.hours'))}</span>
+            <span>{course.duration} {t('common.hours')}</span>
           </div>
           <div className="flex items-center gap-1">
             <BookOpen className="w-4 h-4" />

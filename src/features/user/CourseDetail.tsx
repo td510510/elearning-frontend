@@ -137,7 +137,7 @@ export function CourseDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5" />
-                  <span>{course.duration.replace('hours', t('common.hours'))}</span>
+                  <span>{course.duration} {t('common.hours')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
@@ -248,7 +248,7 @@ export function CourseDetail() {
                         </div>
                         <div>
                           <p className="text-gray-900">{lesson.title}</p>
-                          <p className="text-gray-600">{lesson.duration}</p>
+                          <p className="text-gray-600">{lesson.duration} {t('common.hours')}</p>
                         </div>
                       </div>
                       {lesson.completed && <CheckCircle2 className="w-5 h-5 text-green-600" />}
@@ -292,7 +292,7 @@ export function CourseDetail() {
               <h3 className="text-gray-900 mb-4">{t('courseDetail.includes')}</h3>
               <div className="space-y-3">
                 {[
-                  { icon: Clock, text: `${course.duration} ${t('courseDetail.onDemandVideo')}` },
+                  { icon: Clock, text: `${course.duration} giờ ${t('courseDetail.onDemandVideo')}` },
                   { icon: FileText, text: t('courseDetail.downloadableResources') },
                   { icon: Award, text: t('courseDetail.certificateCompletion') },
                   { icon: BookOpen, text: t('courseDetail.lifetimeAccess') },
